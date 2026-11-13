@@ -32,6 +32,7 @@ export type Prompt = {
 
 export type ClassVideo = { id: string; cues?: Cue[] }
 export type ClassDemo = { id: string; caption: string }
+export type ClassPhoto = { src: string; alt: string }
 
 export type ClassDay = {
   day: number
@@ -40,8 +41,9 @@ export type ClassDay = {
   prompt: Prompt
   // Paragraphs of longer prose under the prompt, plain text.
   body: string[]
-  // Amy's page photo for the day (path under /public is fine: photos are not secret).
-  photo?: { src: string; alt: string }
+  // Amy's page photo(s) for the day (path under /public is fine: photos are not secret).
+  // A list stacks in the same column, first on top.
+  photo?: ClassPhoto | ClassPhoto[]
   video?: ClassVideo
   // A longer landscape "here is mine" video under the steps (Amy's 2023 page
   // videos from Kajabi, 10/14; her 2026 hands-on clips, 10/29). Plain player, no
@@ -94,6 +96,11 @@ export const GLIMMERS_DAYS: ClassDay[] = [
     day: 4,
     title: "Somebody loves you",
     prompt: { key: "d04", steps: ["Find a handwritten note or card someone gave you.", "Add it to the journal. It does not have to be anything big.", "If you don't have one, ask someone to write a line in your journal for you."] },
+    // Juni (5) painting her page and writing LOVE for Amy's journal, shot 11/9 with the two of them
+    // talking; landscape, as it happened. Re-cut on Amy's 11/9 20:49 email: her table clip opens, the
+    // painting follows, the LOVE card closes; the caption is Amy's text, verbatim, in place of a voice-over.
+    // Bunny "glimmers-2026-d04-juni-page", 2:43.
+    demo: { id: "3a3c131d-3698-43ce-8a71-7f4c4e29f4d5", caption: "This is my daughter Juniper, who is five, making her page for my journal in November 2026. Day four asked you to let someone else write in your book. This is what that looked like at our table. I asked her to write the word LOVE and I might make this into a LOVE list eventually." },
     body: [],
   },
   {
@@ -137,6 +144,19 @@ export const GLIMMERS_DAYS: ClassDay[] = [
     day: 10,
     title: "Be free",
     prompt: { key: "d10", steps: ["Write what freedom feels like to you.", "List what you do with your free time.", "Circle the parts of freedom you're most grateful for."] },
+    // Amy's yellow opening spread (her family, California) from the clip going on to the finished page,
+    // shot overhead 11/9, re-timed 11/9 night to her own voice memo (2:13, hiss removed, no tonal cuts, mix at -14 LUFS), her
+    // three cuts applied (Bunny "glimmers-2026-d10-currently-spread", 2:16); then Juni's page again so
+    // this week's students see it without going back to Day 4 (Amy 11/9: "inserted in tomorrow or elsewhere").
+    // Her finished Currently insert, two phone photos (Amy 11/10 05:57, "add these photos as well for Day 10").
+    photo: [
+      { src: "/classes/glimmers/d10-currently-window.jpg", alt: "Amy holding her finished Currently insert up to the window: the Currently list, Busy Hands Quiet Brain, Happy Go Lucky in letter beads, a checkerboard, a glossy orange heart, torn pink and polka-dot papers, with a bright pink circle behind." },
+      { src: "/classes/glimmers/d10-currently-table.jpg", alt: "The same Currently insert flat on the table beside a torn lined page." },
+    ],
+    demo: [
+      { id: "38d28c35-f75e-45c7-b097-2703245d2bf7", caption: "Amy making the opening spread of her journal, November 2026, and talking you through it: the stamp, a cluster she built on the first of the month, watercolor and gouache for the background, a star punch she has had for twenty years, stickers, and the pen outline around the words. Two minutes." },
+      { id: "3a3c131d-3698-43ce-8a71-7f4c4e29f4d5", caption: "This is my daughter Juniper, who is five, making her page for my journal in November 2026. Day four asked you to let someone else write in your book. This is what that looked like at our table. I asked her to write the word LOVE and I might make this into a LOVE list eventually." },
+    ],
     body: [],
   },
   {
@@ -145,6 +165,10 @@ export const GLIMMERS_DAYS: ClassDay[] = [
     // Amy to camera, shot 10/8; Amy-only re-cut 10/14 (Bunny "glimmers-d11"), 8.5 s.
     video: { id: "64dd6fa2-1581-4c7f-b27f-465b21cfe392", cues: [{ at: 8.2, key: "d11" }] },
     prompt: { key: "d11", steps: ["Print the Ideas tag, cut it out, and glue it in.", "Write about your outlook on ideas.", "How are you sparking ideas that inspire you?"] },
+    // Amy's pink Glimmers & Gratitude title spread, start to finish, shot overhead 11/9, no talking,
+    // 1x to 5x (the star-sticker pass). Bunny "glimmers-2026-d11-title-spread-v2", 2:57: ends on the finished pink spread
+    // (v1 ran 19 s of the yellow Day 10 spread, IMG_0641, after it; cut 11/10). Music only: Amy 11/10, no voice-over needed.
+    demo: { id: "bf0003d9-673c-4288-92c8-30080b97fc74", caption: "Amy making her Glimmers & Gratitude title spread, November 2026: hot pink and yellow ink, a sheet of star stickers (sped up), a few Paper World Las Vegas stickers, then the words stamped in. Three minutes, music only." },
     body: [],
     files: [{ name: "printable-2-ideas-tag.pdf", label: "Printable (PDF)" }],
   },

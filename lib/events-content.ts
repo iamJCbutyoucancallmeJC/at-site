@@ -30,6 +30,18 @@ export type BoothOffer = {
   amountOff: number // dollars off, for the price display
   headline: string
   terms: string // the fine print, in Amy's words
+  // After-show window (2026-11-06): a past event's offer stays buyable through
+  // this Pacific date (YYYY-MM-DD) for a follow-up email to the class. The
+  // Shopify code's own endsAt must cover it; the checkout route still 409s if not.
+  openUntil?: string
+  afterShowIntro?: string // replaces the "Scanned the code at the table?" line during the window
+}
+
+// True while a past event's offer is inside its after-show window.
+export function offerOpenAfterShow(offer: BoothOffer | undefined, now: Date = new Date()): boolean {
+  if (!offer?.openUntil) return false
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(now)
+  return today <= offer.openUntil
 }
 
 export type EventBooth = {
@@ -116,8 +128,42 @@ export const EVENTS: SiteEvent[] = [
     },
   },
   {
+    slug: "paper-world-las-vegas",
+    status: "past",
+    title: "Paper World Stationery Expo",
+    label: "Stationery Expo",
+    city: "Las Vegas, NV",
+    venue: "Virgin Hotels Las Vegas",
+    dates: "November 7, 2026",
+    sortDate: "2026-11-07",
+    blurb:
+      "Paper World's Las Vegas stop: one day of stationery vendors and workshops at Virgin Hotels. Amy has a table and teaches a workshop that has already sold out.",
+    meetAmy:
+      "Come find Amy's table on the show floor, 11am to 6pm. Shopping is open to everyone; the workshop seats are gone.",
+    detailPage: true,
+    eventUrl: "https://www.paperworldstationeryexpo.com/",
+    details: ["Virgin Hotels Las Vegas, 4455 Paradise Road, Las Vegas, NV 89169"],
+    // Paper World stop: carries the "paperworld" alias, so the standing printed
+    // sign lands here. Same PAPERWORLD code as every stop, window reopened for
+    // this show (runbook step 3). Booth number: not in the 10/21 vendor email.
+    booth: {
+      eventSource: "paperworld-las-vegas",
+      qrAlias: "paperworld",
+      hours: ["Saturday Nov 7: 11am to 6pm"],
+      offer: {
+        code: "PAPERWORLD",
+        kind: "hm-6month",
+        amountOff: 6,
+        headline: "Six months of mail from me.",
+        terms: "Show price for friends who stopped by the booth: one payment of $66 instead of $72. Good through about a week after the show. US addresses only.",
+      },
+      captureHeading: "Not ready to subscribe? Stay in touch.",
+      captureBlurb: "Leave your email and Amy will send a note after the show with photos and what is new.",
+    },
+  },
+  {
     slug: "little-craft-fest-fall-2026",
-    status: "upcoming",
+    status: "past",
     title: "Fall Market + Spooky Little Craft Fest",
     label: "Workshops",
     city: "Conroe, TX",
@@ -164,7 +210,10 @@ export const EVENTS: SiteEvent[] = [
         kind: "hm-6month",
         amountOff: 6,
         headline: "Six months of mail from me, at the show price.",
-        terms: "$6 off the Happy Mail 6-month subscription for friends who found the table: one payment of $66 instead of $72. Good through about a week after the show. US addresses only.",
+        terms: "$6 off the Happy Mail 6-month subscription for friends who found the table: one payment of $66 instead of $72. Good through November 22. US addresses only.",
+        // Reopened 2026-11-06 for the BIG LOVE class follow-up email (Amy, 11/6).
+        openUntil: "2026-11-22",
+        afterShowIntro: "For my Little Craft Fest friends: the show price is back through November 22.",
       },
       captureHeading: "Not ready to subscribe? Stay in touch.",
       captureBlurb: "Leave your email and Amy will send a note after the show with photos and what is new.",
@@ -172,7 +221,7 @@ export const EVENTS: SiteEvent[] = [
   },
   {
     slug: "village-well",
-    status: "upcoming",
+    status: "past",
     title: "Art Show at Village Well",
     label: "Art Show",
     city: "Culver City, CA",

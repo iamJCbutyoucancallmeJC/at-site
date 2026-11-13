@@ -13,7 +13,8 @@ import PageEngagementTracker from "@/components/page-engagement-tracker"
 import PromptBlock from "@/components/class/prompt-block"
 import GuidedPlayer from "@/components/class/guided-player"
 import DemoPlayer from "@/components/class/demo-player"
-import { getClass, isDayOpen, unlockDate, formatUnlockDate } from "@/lib/classes"
+import { getClass, isDayOpenOn, unlockDate, formatUnlockDate } from "@/lib/classes"
+import { viewerDate } from "@/lib/class-viewer"
 import { getClassClaim } from "@/lib/class-session"
 import { getClassDay, getClassDays } from "@/lib/class-content"
 import { getAnswers } from "@/lib/class-answers"
@@ -36,10 +37,13 @@ export default async function ClassDayPage({ params }: { params: Promise<{ slug:
   const claim = await getClassClaim(slug)
   if (!claim) redirect(`/classes/${slug}`)
 
-  const open = isDayOpen(c, n)
+  // Gated on the student's own calendar date, not Pacific (lib/class-viewer).
+  const today = await viewerDate()
+  const open = isDayOpenOn(c, n, today)
   const day = open ? getClassDay(slug, n) : null
   const answers = open ? await getAnswers(claim) : {}
   const src = day?.video ? await playbackSource(day.video.id) : null
+  const photos = day?.photo ? [day.photo].flat() : []
   const demos = await Promise.all(
     (day?.demo ? [day.demo].flat() : []).map(async (d) => ({ ...d, src: await playbackSource(d.id) })),
   )
@@ -86,9 +90,11 @@ export default async function ClassDayPage({ params }: { params: Promise<{ slug:
         />
       ) : (
         <div className="flex flex-col md:flex-row gap-10 md:gap-14 items-start">
-          {day.photo ? (
-            <div className="shrink-0 w-full md:w-[300px]">
-              <Image src={day.photo.src} alt={day.photo.alt} width={600} height={600} className="w-full h-auto rounded-sm" />
+          {photos.length ? (
+            <div className="shrink-0 w-full md:w-[300px] space-y-4">
+              {photos.map((ph) => (
+                <Image key={ph.src} src={ph.src} alt={ph.alt} width={600} height={600} className="w-full h-auto rounded-sm" />
+              ))}
             </div>
           ) : null}
           <div className="flex-1 max-w-[520px]">
@@ -169,7 +175,7 @@ export default async function ClassDayPage({ params }: { params: Promise<{ slug:
             Day {n - 1}
           </Link>
         ) : <span />}
-        {n < c.days && isDayOpen(c, n + 1) ? (
+        {n < c.days && isDayOpenOn(c, n + 1, today) ? (
           <Link href={`/classes/${slug}/day/${n + 1}`} className="underline underline-offset-2" style={link}>
             Day {n + 1}
           </Link>
