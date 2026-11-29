@@ -62,3 +62,34 @@ export function consumePendingCartToken(cartId: string): boolean {
   writeTokens(tokens.filter((t) => t !== cartId))
   return true
 }
+
+// The Shopify cart the last Checkout tap made (full gid, with its key). Sent
+// back on the next tap so the server reuses that cart instead of making a
+// second one, which is what left a paid buyer with an open checkout and a
+// reminder email on 11/28 (#4344, then duplicate #4422). Forgotten on
+// /thank-you; a paid or expired cart is also refused server-side.
+const LAST_CART_KEY = "at-cart-shopify-id"
+
+export function readLastShopifyCartId(): string | undefined {
+  try {
+    return localStorage.getItem(LAST_CART_KEY) || undefined
+  } catch {
+    return undefined
+  }
+}
+
+export function rememberShopifyCartId(cartId: string) {
+  try {
+    localStorage.setItem(LAST_CART_KEY, cartId)
+  } catch {
+    // ignore: worst case the next tap makes a new cart, as before
+  }
+}
+
+export function forgetShopifyCartId() {
+  try {
+    localStorage.removeItem(LAST_CART_KEY)
+  } catch {
+    // ignore
+  }
+}

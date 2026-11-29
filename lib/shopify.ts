@@ -427,6 +427,73 @@ export async function addToCart(cartId: string, variantId: string, quantity = 1,
   return data.cartLinesAdd.cart
 }
 
+// Make an existing cart hold exactly `items`, so a second tap on Checkout reuses
+// the cart (and so the Shopify checkout) the first tap made instead of minting a
+// second one. Opening weekend 11/28: every tap built a new cart, the first
+// checkout was left open with the buyer's email on it, and Shopify's reminder
+// chased it after she had paid (order #4422, a duplicate of #4344). Returns null
+// when the cart can't be reused (completed, expired, or any error) so the caller
+// falls back to a fresh cart; a reused cart must never block a checkout.
+export async function replaceCartLines(
+  cartId: string,
+  items: { variantId: string; quantity: number; sellingPlanId?: string }[],
+): Promise<ShopifyCart | null> {
+  try {
+    const existing = await getCart(cartId)
+    if (!existing) return null
+
+    if (existing.lines.nodes.length) {
+      const removeQuery = `
+        mutation ClearCartLines($cartId: ID!, $lineIds: [ID!]!) {
+          cartLinesRemove(cartId: $cartId, lineIds: $lineIds) {
+            cart { id }
+            userErrors { message }
+          }
+        }
+      `
+      const removed = await shopifyFetch<{
+        cartLinesRemove: { cart: { id: string } | null; userErrors: { message: string }[] }
+      }>(removeQuery, { cartId, lineIds: existing.lines.nodes.map((l) => l.id) })
+      if (!removed.cartLinesRemove.cart || removed.cartLinesRemove.userErrors.length) return null
+    }
+
+    const addQuery = `
+      ${IMAGE_FRAGMENT}
+      ${PRICE_FRAGMENT}
+      ${CART_FRAGMENT}
+
+      mutation RefillCartLines($cartId: ID!, $lines: [CartLineInput!]!) {
+        cartLinesAdd(cartId: $cartId, lines: $lines) {
+          cart { ...CartFragment }
+          userErrors { message }
+        }
+      }
+    `
+    const lines = items.map((i) => ({
+      merchandiseId: i.variantId,
+      quantity: i.quantity,
+      ...(i.sellingPlanId ? { sellingPlanId: i.sellingPlanId } : {}),
+    }))
+    const added = await shopifyFetch<{
+      cartLinesAdd: { cart: ShopifyCart | null; userErrors: { message: string }[] }
+    }>(addQuery, { cartId, lines })
+    const cart = added.cartLinesAdd.cart
+    if (!cart || added.cartLinesAdd.userErrors.length) return null
+
+    // The reused cart must match the drawer exactly, or we hand over a new one.
+    const want = new Map<string, number>()
+    for (const i of items) want.set(i.variantId, (want.get(i.variantId) ?? 0) + i.quantity)
+    const got = new Map<string, number>()
+    for (const l of cart.lines.nodes) got.set(l.merchandise.id, (got.get(l.merchandise.id) ?? 0) + l.quantity)
+    if (want.size !== got.size) return null
+    for (const [id, qty] of want) if (got.get(id) !== qty) return null
+    return cart
+  } catch (err) {
+    console.warn("[cart reuse] falling back to a new cart:", err)
+    return null
+  }
+}
+
 // Apply discount code(s) to a cart (Storefront cartDiscountCodesUpdate). The
 // returned cart's `discountCodes[].applicable` tells you whether Shopify
 // actually accepted each code — an inactive, expired, or out-of-window code is

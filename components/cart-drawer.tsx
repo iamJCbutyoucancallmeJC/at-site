@@ -10,7 +10,7 @@ import { trackEvent } from "@/lib/analytics"
 import { EMPTY_STATES } from "@/lib/shop-copy"
 import { HM_VARIANT_6MONTH_GID } from "@/lib/happy-mail-content"
 import { isChromelessRoute, isQuietRoute } from "@/lib/chromeless-routes"
-import { stashPendingCartToken } from "@/lib/pending-checkout-tokens"
+import { stashPendingCartToken, readLastShopifyCartId, rememberShopifyCartId } from "@/lib/pending-checkout-tokens"
 import { CART_NUDGE, SHIP_TIME_LINE } from "@/lib/shop-copy"
 import { BONUS_MIN, bonusActive } from "@/lib/shop-refresh"
 
@@ -135,10 +135,13 @@ export default function CartDrawer() {
           // GA client_id so the orders/create webhook can attribute the
           // server-side purchase event to this browsing session (t687).
           gaClientId: readGaClientId(),
+          // Reuse the cart an earlier tap made, so one buyer has one checkout.
+          reuseCartId: readLastShopifyCartId(),
         }),
       })
       if (!res.ok) throw new Error("checkout failed")
-      const { checkoutUrl, cartToken } = await res.json()
+      const { checkoutUrl, cartToken, cartId } = await res.json()
+      if (cartId) rememberShopifyCartId(cartId)
       // Stash the cart token so /thank-you can verify the round-trip and
       // only clear the local cart on a real checkout completion. Stashed as a
       // set so a checkout started in another tab doesn't clobber this one.

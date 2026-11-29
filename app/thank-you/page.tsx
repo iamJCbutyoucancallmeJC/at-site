@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation"
 import TrackableLink from "@/components/trackable-link"
 import { trackEvent } from "@/lib/analytics"
 import { useCart } from "@/context/cart"
-import { consumePendingCartToken } from "@/lib/pending-checkout-tokens"
+import { consumePendingCartToken, forgetShopifyCartId } from "@/lib/pending-checkout-tokens"
 import PageEngagementTracker from "@/components/page-engagement-tracker"
 
 function ThankYouContent() {
@@ -30,6 +30,7 @@ function ThankYouContent() {
     // verify; only the matched token is consumed. See t646.
     if (cartId && consumePendingCartToken(cartId)) {
       clearCart()
+      forgetShopifyCartId()
     }
 
     // NOTE: the standard GA4 `purchase` ecommerce event is NOT fired here.
