@@ -51,6 +51,8 @@ export type ClassDay = {
   demo?: ClassDemo | ClassDemo[]
   // Optional printable(s): file names inside content/classes/<slug>/files/.
   files?: { name: string; label: string }[]
+  // An optional titled list under the body (Day 30's December prompts, 11/30).
+  extras?: { label: string; intro?: string; items: { title: string; text: string }[] }
 }
 
 export const GLIMMERS_DAYS: ClassDay[] = [
@@ -307,6 +309,23 @@ export const GLIMMERS_DAYS: ClassDay[] = [
     video: { id: "8bf24e75-84aa-4a26-b884-a64e268b1ed8", cues: [{ at: 4.1, key: "d30" }] },
     prompt: { key: "d30", steps: ["Read back through the month, page by page.", "Write what you notice.", "Your thirty log lines are below."] },
     body: ["Gratitude is not a 30-day practice, it's a lifelong one. Your journal is not complete, it is full."],
+    // Amy 11/30 on thread 1a1ed34bef8101cb: "let's do all of them, as is!" (the ten from JC's 11/20 note).
+    extras: {
+      label: "Prompts for December",
+      intro: "I promised you a few prompts for December. Pick and choose freely.",
+      items: [
+        { title: "Little lights.", text: "String lights, a candle, the sunset at 4:30. Notice one light that made you stop, and add it to the page." },
+        { title: "Holiday mail.", text: "Glue in a card or an envelope you got this month. Write a line about who sent it." },
+        { title: "Wrapped up.", text: "Save a scrap of wrapping paper, a ribbon or a gift tag. Write what was inside, or who it was for." },
+        { title: "A tradition.", text: "Write about one, old or new, and where it came from. If you don't have one, start a small one." },
+        { title: "Around the table.", text: "Pick a meal or a gathering this month. Who was there, and what did someone say that you want to remember?" },
+        { title: "The shortest day.", text: "December 21 is the longest night of the year. Write how you're resting this season, and let the page be quiet." },
+        { title: "Small moments.", text: "Look back over the whole year and list your top five small moments. Not the big ones." },
+        { title: "A thank-you.", text: "Write a note to someone who made your year better. Bonus points if you send it." },
+        { title: "Done is better than perfect.", text: "Find a page you started this year and never finished. Finish it, or leave it and write why that's okay." },
+        { title: "One word.", text: "Pick one word you want to carry into 2027. Letter it big, with whatever supplies are on hand." },
+      ],
+    },
   },
 ]
 

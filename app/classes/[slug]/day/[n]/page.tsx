@@ -123,6 +123,25 @@ export default async function ClassDayPage({ params }: { params: Promise<{ slug:
               ))}
             </div>
           ) : null}
+          {day.extras ? (
+            <section className="mt-12">
+              <p className="text-[12px] uppercase tracking-[0.2em] font-semibold mb-6" style={link}>
+                {day.extras.label}
+              </p>
+              {day.extras.intro ? (
+                <p className="text-[17px] leading-relaxed mb-8" style={{ color: "var(--color-ink)" }}>
+                  {day.extras.intro}
+                </p>
+              ) : null}
+              <ul className="space-y-5">
+                {day.extras.items.map((it) => (
+                  <li key={it.title} className="text-[16px] leading-relaxed" style={{ color: "var(--color-ink)" }}>
+                    <strong className="font-semibold">{it.title}</strong> {it.text}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
           {demos.map((d) =>
             d.src ? (
               <div key={d.id} className="mt-12">
