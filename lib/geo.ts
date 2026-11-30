@@ -40,6 +40,7 @@ export function isInternational(country: string): boolean {
 export const IHM_COUNTRIES = new Set([
   "CA", "AU", "GB",
   "NZ", "JP", "IL", "CH", "IE", "NL", "FR", "BE", "AT", "SE", "DK", "FI", "NO", "MX",
+  "SG", "HK", // 2026-11-30 (vault t2309): ahead of wave 2 on JC's word
 ])
 
 export async function getIhmVisitorCountry(): Promise<string> {
