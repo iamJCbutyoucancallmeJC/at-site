@@ -6,8 +6,7 @@ import ShopGrid, { selectProductsForCategory } from "@/components/shop-grid"
 import { parseSort } from "@/lib/shop-sort"
 import { getClass } from "@/lib/classes"
 import ShopRefreshBanner from "@/components/shop-refresh-banner"
-import WeekendBonus from "@/components/weekend-bonus"
-import { bonusActive, msUntilOpen } from "@/lib/shop-refresh"
+import { msUntilOpen } from "@/lib/shop-refresh"
 
 // Dynamic rendering: grid varies by visitor country (Markets-scoped products).
 export const dynamic = "force-dynamic"
@@ -38,9 +37,6 @@ export default async function ShopPage({
 
       {/* Small Business Saturday refresh (t2113): the same time as the email, gone once the shop opens. */}
       {msUntilOpen() > 0 && <ShopRefreshBanner />}
-
-      {/* Amy's weekend bonus (t2113): shows once the shop is open, through Sunday night Pacific. */}
-      {msUntilOpen() <= 0 && bonusActive() && <WeekendBonus />}
 
       <ShopGrid products={products} activeCategory={activeCategory} sort={sort} leadTiles={leadTiles} />
 
