@@ -18,6 +18,7 @@ import PageEngagementTracker from "@/components/page-engagement-tracker"
 import TrackableLink from "@/components/trackable-link"
 import ProductCard from "@/components/product-card"
 import { getAllProducts } from "@/lib/shopify"
+import { isDigitalProduct, isSubscriptionProduct } from "@/lib/product-state"
 import { getVisitorCountry } from "@/lib/geo"
 
 // Dynamic rendering: new-arrivals section varies by visitor country (Markets-scoped products).
@@ -37,16 +38,18 @@ const CATEGORIES = [
   { name: "Happy Mail", href: "/happy-mail", img: "/images/homepage/happy-mail-category.jpg" },
 ]
 
-// New Arrivals list: refreshed 2026-05-28 to match live inventory after SS->Shopify sync.
-// All 6 verified in-stock at refresh time. Editorial list (not algorithmic) -- edit to swap.
-// Prior list had 4 of 6 broken (3 sold-out, 1 dead handle).
-const NEW_ARRIVAL_HANDLES = [
-  "washistickerbook-preorder",              // qty 90 -- In My Colorful Era Washi Sticker Book
-  "junkjournalstickerbook",                 // qty 68 -- A Little Obsessed Junk Journal Sticker Book
-  "sticker-bundle-little-craft-fest",       // qty 33 -- Sticker Sheet Bundle from Little Craft Fest
-  "icons-stamp-set-4x6-pre-order-ships-mid-november",  // qty 32 -- ICONS1 Stamp Set 4x6
-  "squeezethedaystamp4x6",                  // qty 26 -- Squeeze the Day Stamp Set 4x6
-  "ugh1stamp4x6",                           // qty 5 -- UGH Stamp Set (low stock, intentional for urgency)
+// New arrivals (design critic F49, 2026-12-02). The rail used to be a hand list of six picked
+// 2026-05-28; by 12/02 all six had sold out, so the home showed four SOLD OUT tiles over 28
+// products a person could buy (the F38 in-stock-first sort had nothing left to lift). Now the
+// picks below lead when they can be bought, a sold-out pick drops out, and the rest of the four
+// fill from the newest products that can be bought, so the rail cannot empty out again.
+// Picks 12/02: the two collaborations the Journal announces (Archival Ink with Ranger, Oct 23;
+// Sakuralala, Nov 9). Edit to swap; an empty list means newest-first only.
+const NEW_ARRIVAL_PICKS = [
+  "archival-ink-mini-kit-1",
+  "adventure-abcs-stamp-set-4x6-sakuralala-collab",
+  "archival-ink-mini-kit-2",
+  "adventure-tags-stamp-set-4x6-sakuralala-collab",
 ]
 
 // Instagram grid: 5 hand-picked posts from @amytangerine (Amy-curated 2026-05-28).
@@ -68,16 +71,21 @@ export default async function HomePage() {
   const country = await getVisitorCountry()
   const allProducts = await getAllProducts(country)
   const productMap = new Map(allProducts.map((p) => [p.handle, p]))
-  // The first four of the editorial list that are live, as ProductCard v2 (design
-  // finish, Phase 2, 2026-11-10): the same card as the shop grid, Add to cart included.
-  // In-stock first within the list (F38, what you can buy comes first): on 11/10 three
-  // of the first four were sold out while an in-stock pick sat fifth.
-  const newArrivals = NEW_ARRIVAL_HANDLES.flatMap((handle) => {
+  // Four ProductCard v2 tiles (design finish, Phase 2, 2026-11-10): the same card as the
+  // shop grid, Add to cart included. A rail product can be bought and ships: no downloads,
+  // no subscriptions (Happy Mail has its own card above); getAllProducts already leaves
+  // out classes and gift products.
+  const railable = (p: (typeof allProducts)[number]) =>
+    p.availableForSale && !isDigitalProduct(p) && !isSubscriptionProduct(p)
+  const picks = NEW_ARRIVAL_PICKS.flatMap((handle) => {
     const p = productMap.get(handle)
-    return p ? [p] : []
+    return p && railable(p) ? [p] : []
   })
-    .sort((a, b) => (a.availableForSale ? 0 : 1) - (b.availableForSale ? 0 : 1))
-    .slice(0, 4)
+  const pickIds = new Set(picks.map((p) => p.id))
+  const newest = allProducts
+    .filter((p) => railable(p) && !pickIds.has(p.id))
+    .sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""))
+  const newArrivals = [...picks, ...newest].slice(0, 4)
 
   const latestEnvelope = HM_RECENT_ENVELOPES[0] ?? { month: "April 2026", img: "/images/happy-mail/envelopes/2026-04.jpg" }
 
