@@ -64,7 +64,7 @@ function isNoShipItem(item: CartItem): boolean {
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" })
 
 export default function CartDrawer() {
-  const { items, count, subtotal, isOpen, closeCart, removeItem, updateQty } = useCart()
+  const { items, count, subtotal, isOpen, closeCart, removeItem, updateQty, waitForPaidCheck } = useCart()
   const drawerRef = useRef<HTMLDivElement>(null)
   const pathname = usePathname()
 
@@ -92,6 +92,14 @@ export default function CartDrawer() {
 
   async function handleCheckout() {
     setCheckingOut(true)
+    // The cart provider asks on each visit whether an earlier checkout was paid
+    // (t2325). A tap that lands while that answer is still out waits for it; if it
+    // took paid lines out, stop so the buyer sees what's left rather than paying
+    // for those lines twice. Normally the answer came long before the tap.
+    if (await waitForPaidCheck()) {
+      setCheckingOut(false)
+      return
+    }
     // GA4 standard ecommerce shape (items[] + value + currency) so native
     // funnel reports populate; item_count/subtotal kept for back-compat. The
     // authoritative revenue is the server-side `purchase` event. See t687.

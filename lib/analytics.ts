@@ -26,6 +26,8 @@ export type AnalyticsEvent =
   | 'affiliate_click'
   | 'variant_engagement'
   | 'purchase_complete'
+  // t2325: the drawer took out lines an order had already paid for (context/cart).
+  | 'cart_paid_lines_removed'
   | 'thank_you_cta_click'
   | 'not_found_view'
   | 'error_view'
