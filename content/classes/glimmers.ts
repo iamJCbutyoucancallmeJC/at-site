@@ -22,8 +22,9 @@ export type Cue = {
 
 // The day's instructions for the PAPER page, as numbered steps (JC ruled
 // 10/14: the journal is the class; the page tells you what to do in it). The
-// field under the steps is an optional one-line log of what went on the page,
-// which Day 30 lists in order.
+// field under the steps is an optional one-line log of what went on the page.
+// Day 30 lists every day as a map of the month and shows a day's line beside
+// it only when the student left one (most never type one; d099, 12/4).
 export type Prompt = {
   key: string // the saved-log key for the day
   steps: string[]
@@ -307,7 +308,10 @@ export const GLIMMERS_DAYS: ClassDay[] = [
     demo: { id: "1d56473f-eea7-44ae-94d8-720df3356722", caption: "Amy's journal at the end of the 2023 class." },
     // Amy to camera, shot 10/8; Amy-only re-cut 10/14 (Bunny "glimmers-d30"), 4.4 s.
     video: { id: "8bf24e75-84aa-4a26-b884-a64e268b1ed8", cues: [{ at: 4.1, key: "d30" }] },
-    prompt: { key: "d30", steps: ["Read back through the month, page by page.", "Write what you notice.", "Your thirty log lines are below."] },
+    // Step 3 was "Your thirty log lines are below." Almost nobody types the optional
+    // line (6 of 120 on Day 1, 3 on Day 2: the writing is on paper, by design), so the
+    // list below is a map of the month with any typed lines beside their day (d099, 12/4).
+    prompt: { key: "d30", steps: ["Read back through the month, page by page.", "Write what you notice.", "Use the list below as a map of the month."] },
     body: ["Gratitude is not a 30-day practice, it's a lifelong one. Your journal is not complete, it is full."],
     // Amy 11/30 on thread 1a1ed34bef8101cb: "let's do all of them, as is!" (the ten from JC's 11/20 note).
     extras: {

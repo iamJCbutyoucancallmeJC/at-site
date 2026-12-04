@@ -52,6 +52,11 @@ export default async function ClassDayPage({ params }: { params: Promise<{ slug:
     : null
   const isLast = n === c.days
   const allDays = isLast ? getClassDays(slug) : []
+  // The last day reads the month back. The writing lives in the paper journal and
+  // the typed line is optional, so most students have none (d099, 12/4): every day
+  // is listed as a map, and a typed line shows under its day only if there is one.
+  const lineFor = (key: string) => answers[key]?.trim() ?? ""
+  const hasLines = allDays.some((d) => lineFor(d.prompt.key))
 
   return (
     <main className="max-w-4xl mx-auto px-6 pt-12 pb-24">
@@ -169,19 +174,26 @@ export default async function ClassDayPage({ params }: { params: Promise<{ slug:
                 Your thirty little pages
               </p>
               <p className="text-[15px] italic mb-8" style={{ color: "var(--color-ink-soft)" }}>
-                The line you left on each day. The pages themselves are in your journal.
+                {hasLines
+                  ? "The month, day by day, with the lines you left. The pages themselves are in your journal."
+                  : "The month, day by day. Turn to each page in your journal as you go."}
               </p>
-              <ol className="space-y-6">
-                {allDays.map((d) => (
-                  <li key={d.day}>
-                    <p className="text-[12px] uppercase tracking-[0.12em] font-semibold mb-1" style={{ color: "var(--color-ink-soft)" }}>
-                      Day {d.day}: {d.title}
-                    </p>
-                    <p className="text-[16px] leading-relaxed whitespace-pre-wrap" style={{ color: answers[d.prompt.key] ? "var(--color-ink)" : "var(--color-ink-soft)" }}>
-                      {answers[d.prompt.key] || "(no note)"}
-                    </p>
-                  </li>
-                ))}
+              <ol className="space-y-3">
+                {allDays.map((d) => {
+                  const line = lineFor(d.prompt.key)
+                  return (
+                    <li key={d.day} className={line ? "py-2" : undefined}>
+                      <p className={`text-[12px] uppercase tracking-[0.12em] font-semibold${line ? " mb-1" : ""}`} style={{ color: "var(--color-ink-soft)" }}>
+                        Day {d.day}: {d.title}
+                      </p>
+                      {line ? (
+                        <p className="text-[16px] leading-relaxed whitespace-pre-wrap" style={{ color: "var(--color-ink)" }}>
+                          {line}
+                        </p>
+                      ) : null}
+                    </li>
+                  )
+                })}
               </ol>
             </section>
           ) : null}

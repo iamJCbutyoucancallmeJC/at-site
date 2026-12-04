@@ -38,7 +38,7 @@ export default async function ClassHowPage({ params }: { params: Promise<{ slug:
       ) : (
         <div className="max-w-2xl space-y-5 text-[17px] leading-relaxed" style={{ color: "var(--color-ink)" }}>
           <p>Each morning a new day opens on the class page and stays open. Open it, read the steps, and do them in your journal: write the date, write two or three lines. Some days that is it. Some days you add a scrap or a sticker.</p>
-          <p>Under the steps there is one line where you can note what went on the page. It is optional. Whatever you leave there is saved to this class, on any device you open your link on, and on Day 30 all thirty lines show up in a row.</p>
+          <p>Under the steps there is one line where you can note what went on the page. It is optional. Whatever you leave there is saved to this class, on any device you open your link on, and on Day 30 any lines you left show up beside their day.</p>
           <p>Four printables come with the class, the first one on Day 1. Print them once, or do not print them at all. They are there if you want a place to keep the list.</p>
           <p>If you have a question, there is a box at the bottom of the class page. Amy collects them, answers on camera in the middle of the month, and that video lands on the class page.</p>
           {/* Amy's words, texted 11/18, replacing "Do not try to catch up. Do not make it good." */}
