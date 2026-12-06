@@ -235,9 +235,10 @@ export const HM_FAQ_ITEMS = [
 ]
 
 // ── International Happy Mail (IHM) ─────────────────────────────────────────────
-// IHM is a SEPARATE Shopify product (handle happy-mail-international), monthly-only
-// ($16 USD, shown in local currency via Shopify Markets). No 6-month intl tier exists.
-// Scoped to the International market (CA/AU/GB) only; a US visitor can VIEW this page
+// IHM is a SEPARATE Shopify product (handle happy-mail-international): monthly ($16 USD)
+// plus the 6-month tier below, both shown in local currency via Shopify Markets, on the
+// page as well as at checkout (lib/display-price.ts ihmPricing, 2026-12-05).
+// Scoped to the international markets only; a US visitor can VIEW this page
 // but cannot purchase (the cart drops the intl variant), so the page cross-links US
 // readers to /happy-mail. See Website Redesign/ihm-gift-intl-options-2026-05-30.md.
 
@@ -306,8 +307,11 @@ export const IHM_FAQ_ITEMS = [
   },
   {
     q: "Is there a 6-month option?",
-    // 6-month intl tier LIVE 2026-06-01. $90 = "save $6" vs $16 x 6 = $96.
-    a: `Yes! The 6-Month plan is $${IHM_PRICE_6MONTH_USD} (shown in your local currency at checkout) — that's $6 off versus paying monthly. You're billed once every six months, postage included, and it auto-renews so you don't have to think about it. Same envelope every month either way.`,
+    // 6-month intl tier LIVE 2026-06-01. $90 = "save $6" vs $16 x 6 = $96 in USD.
+    // Currency-neutral here; the page swaps in the visitor's own figures through
+    // ihmFaqWithPricing below (2026-12-05), so this never names a USD price next to
+    // a localized card.
+    a: "Yes! The 6-Month plan is six months billed once up front, at the price shown above in your currency, and it costs less than paying month by month. Postage is included, and it auto-renews so you don't have to think about it. Same envelope every month either way.",
   },
   {
     q: "When does it ship?",
@@ -393,6 +397,26 @@ export const HM_CLOSED_BODY =
   "Leave your email and we'll tell you the moment Happy Mail opens again on October 16. Your first envelope will be November's."
 export const HM_CLOSED_FAQ_ANSWER =
   "October is full: every October envelope is spoken for. Happy Mail opens again on October 16, and anyone who subscribes then gets November's envelope first. Leave your email above and we'll tell you the moment it reopens."
+
+// The IHM "Is there a 6-month option?" answer with the visitor's own figures filled in
+// (2026-12-05, after J.A. Menzies read a USD "$90 / $6 off" next to an AU$25 monthly price
+// as a $60 saving). `sixMonth` and `saving` are already-formatted labels in the currency
+// the cards show ("AU$144", "AU$6"); a null saving drops the "off" clause rather than
+// claiming one. Render-time only: IHM_FAQ_ITEMS itself stays currency-neutral.
+export function ihmFaqWithPricing<T extends { q: string; a: string }>(
+  items: T[],
+  p: { sixMonth: string; saving: string | null },
+): T[] {
+  const offClause = p.saving ? ` — that's ${p.saving} off versus paying monthly for six months` : ""
+  return items.map((it) =>
+    it.q === "Is there a 6-month option?"
+      ? {
+          ...it,
+          a: `Yes! The 6-Month plan is ${p.sixMonth}${offClause}. You're billed once every six months, postage included, and it auto-renews so you don't have to think about it. Same envelope every month either way.`,
+        }
+      : it,
+  )
+}
 
 // Swap the first-envelope FAQ answer while closed. The FAQ_ITEMS arrays above are
 // t658-locked policy copy; this leaves them untouched and only changes the render.
