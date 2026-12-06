@@ -8,13 +8,17 @@
 //
 // Unlike the US /happy-mail landing (static, flat $13), this page resolves the
 // visitor's country and fetches the IHM product @inContext so the displayed
-// price localizes (CA$23 / AU$23 / £13) instead of showing flat $16 USD.
+// prices localize (CA$24 / AU$25 / £13) instead of showing flat $16 USD.
 // JC+Amy decision 2026-05-30: intl page shows in-country currency on the page,
 // not only at checkout. Requires force-dynamic (reads per-request country).
+// 2026-12-05: BOTH plans and the saving come from the same @inContext product
+// (lib/display-price.ts ihmPricing). Until then the 6-month card was a flat USD
+// "$90 / save $6" next to a localized monthly price, which an Australian reader
+// (AU$25/mo) read as a $60 saving.
 
 import type { Metadata } from "next"
 import { getProductByHandle } from "@/lib/shopify"
-import { formatDisplayPrice } from "@/lib/display-price"
+import { ihmPricing } from "@/lib/display-price"
 import { getIhmVisitorCountry } from "@/lib/geo"
 import HappyMailInternationalClient from "./happy-mail-international-client"
 
@@ -27,16 +31,19 @@ export const metadata: Metadata = {
 }
 
 export default async function HappyMailInternationalPage() {
-  // Localized price for display. Country drives @inContext pricing only (CA$/AU$/£).
-  // Falls back to null (client shows the flat $16 USD default) on local dev / no header /
-  // a US visitor (US is null for this intl-scoped product, so we keep the $16 USD label).
+  // Localized pricing for display. Country drives @inContext pricing only (CA$/AU$/£).
+  // Falls back to null (client shows the flat USD figures) on local dev / no header /
+  // a US visitor (the product is null in the US market) / a Shopify fetch failure.
   // IHM-only list (t2196): the 13 countries added 11/19 get their local price here
   // without joining the site-wide SUPPORTED_COUNTRIES.
   const country = await getIhmVisitorCountry()
-  const product = await getProductByHandle("happy-mail-international", country)
-  const localizedPrice = product
-    ? formatDisplayPrice(product) // e.g. "CA$23.00", "£13.00", "$16.00"
-    : null
+  let pricing = null
+  try {
+    const product = await getProductByHandle("happy-mail-international", country)
+    pricing = ihmPricing(product)
+  } catch (err) {
+    console.error("[happy-mail-international] localized pricing unavailable, showing USD", err)
+  }
 
-  return <HappyMailInternationalClient localizedPrice={localizedPrice} />
+  return <HappyMailInternationalClient pricing={pricing} />
 }
