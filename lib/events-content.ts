@@ -16,6 +16,10 @@
 // (Paper World Anaheim from paperworldstationeryexpo.com, Little Craft Fest
 // workshops from Amy's two Little Craft Place listings, sent 2026-09-04).
 // Open slots JC fills during review: Orlando recap video, Village Well date.
+// 2027 stops added 2026-12-05: the five Amy named on 11/28, each checked against
+// the organizer's page that day (Little Craft Fest's venue from Eunice's 10/30
+// invitation; SF dates are Amy's, from her 12/5 note). Link-outs for now: a
+// detail page can come once there is a class, a booth number or a ticket date.
 
 // ── Booth kit (t1101, 2026-10-07) ───────────────────────────────────────────
 // One block per event drives everything the booth needs: the QR landing page
@@ -82,7 +86,84 @@ export type SiteEvent = {
 }
 
 export const EVENTS: SiteEvent[] = [
-  // ── Upcoming ──
+  // ── Upcoming: 2027 ──
+  // Flip each to "past" after it runs; nothing does that by date.
+  {
+    slug: "sf-stationery-fest-2027",
+    status: "upcoming",
+    title: "SF Stationery Fest",
+    label: "Stationery Festival",
+    city: "San Francisco, CA",
+    venue: "The Westin San Francisco Airport, Millbrae",
+    // Amy's dates (12/5): her workshops start Wed Mar 17. The festival's own
+    // page reads March 18-21, classes from the 18th, market from the 19th.
+    dates: "March 17–21, 2027",
+    sortDate: "2027-03-17",
+    blurb:
+      "Amy has a table in the market, open Friday to Sunday, March 19 to 21, and is teaching workshops at the festival. Class times and sign-ups come when the festival posts them.",
+    detailPage: false,
+    eventUrl: "https://www.sfstationeryfest.com/",
+  },
+  {
+    slug: "craftcation-2027",
+    status: "upcoming",
+    title: "Craftcation Conference",
+    label: "Conference",
+    city: "Ventura, CA",
+    venue: "Ventura Beach Marriott",
+    dates: "March 31 – April 4, 2027",
+    sortDate: "2027-03-31",
+    blurb:
+      "Amy is heading back to Ventura for the business and makers conference she taught at in 2026: five days of workshops, talks and making by the beach.",
+    detailPage: false,
+    eventUrl: "https://www.craftcationconference.com/",
+  },
+  {
+    slug: "chicago-stationery-fest-2027",
+    status: "upcoming",
+    title: "Chicago Stationery Fest",
+    label: "Stationery Festival",
+    city: "Chicago, IL",
+    venue: "Artifact Events, Ravenswood",
+    dates: "May 14–16, 2027",
+    sortDate: "2027-05-14",
+    blurb:
+      "Amy is headed to Ravenswood, where 85+ stationery brands share one roof: a VIP shopping night on Friday, then the market Saturday and Sunday. Tickets for 2027 have already sold out, so if you have one, come say hi.",
+    detailPage: false,
+    eventUrl: "https://www.chicagostationeryfest.com/",
+  },
+  {
+    slug: "little-craft-fest-2027",
+    status: "upcoming",
+    title: "Little Craft Fest",
+    label: "Stationery Festival",
+    city: "Conroe, TX",
+    venue: "Hyatt Regency Conroe",
+    dates: "May 21–23, 2027",
+    sortDate: "2027-05-21",
+    blurb:
+      "Amy's table is back at Houston Stationery Fest for the fourth time, at Little Craft Fest's summer edition. More than 4,500 paper people are expected over the three days.",
+    detailPage: false,
+    eventUrl: "https://www.littlecraftfest.com/",
+  },
+  {
+    // No booth block on purpose: the printed /paperworld QR follows the next
+    // upcoming Paper World entry that has one, and this is a conference.
+    slug: "paper-world-planner-conference-2027",
+    status: "upcoming",
+    title: "Paper World Planner Conference",
+    label: "Planner Conference",
+    city: "Anaheim, CA",
+    venue: "Hilton Anaheim",
+    dates: "May 27–29, 2027",
+    sortDate: "2027-05-27",
+    blurb:
+      "Paper World's first planner conference, close to home: a welcome party Thursday evening, then two days of keynotes, creative workshops and a vendor expo. Amy will be there all three days.",
+    detailPage: false,
+    eventUrl: "https://www.paperworldstationeryexpo.com/plannerconference",
+  },
+
+  // ── Fall 2026 (past) ──
   {
     slug: "paper-world-anaheim-september",
     status: "past",
