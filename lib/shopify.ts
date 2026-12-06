@@ -343,6 +343,58 @@ const CART_FRAGMENT = `
   }
 `
 
+// What Shopify would charge for these lines in this country, read off a throwaway cart
+// (never handed to a buyer). This is the one way to read a SELLING PLAN's price in a
+// market currency with this storefront token: `variant.sellingPlanAllocations` needs the
+// `unauthenticated_read_selling_plans` scope, which the token does not carry (checked
+// 2026-12-05). A plan with a fixed price policy ($90 for IHM 6-month) is converted by
+// Shopify at the market's rate and rounding, so it is NOT 6 x the per-delivery variant
+// price (AU: variant 24 x 6 = 144, but the plan line prices at 139). Only the cart tells
+// the truth. Lines come back in merchandise order; a line Shopify dropped (a variant not
+// sold in that market) is simply absent. Costs ~1 Storefront call; cache per country.
+export type PricedLine = { variantId: string; price: ShopifyPrice }
+
+export async function priceLinesInCountry(
+  country: string,
+  lines: { variantId: string; sellingPlanId?: string }[],
+): Promise<PricedLine[]> {
+  const query = `
+    mutation PriceLines($country: CountryCode!, $input: CartInput!) @inContext(country: $country) {
+      cartCreate(input: $input) {
+        cart {
+          lines(first: 10) {
+            nodes {
+              quantity
+              merchandise { ... on ProductVariant { id } }
+              cost { totalAmount { amount currencyCode } }
+            }
+          }
+        }
+        userErrors { field message }
+      }
+    }
+  `
+  type Line = { quantity: number; merchandise: { id: string }; cost: { totalAmount: ShopifyPrice } }
+  const data = await shopifyFetch<{ cartCreate: { cart: { lines: { nodes: Line[] } } | null; userErrors: { message: string }[] } }>(query, {
+    country,
+    input: {
+      buyerIdentity: { countryCode: country },
+      lines: lines.map((l) => ({
+        merchandiseId: l.variantId,
+        quantity: 1,
+        ...(l.sellingPlanId ? { sellingPlanId: l.sellingPlanId } : {}),
+      })),
+    },
+  })
+  const cart = data.cartCreate.cart
+  if (!cart || data.cartCreate.userErrors.length) {
+    throw new Error(`priceLinesInCountry(${country}): ${data.cartCreate.userErrors.map((e) => e.message).join("; ") || "no cart"}`)
+  }
+  return cart.lines.nodes
+    .filter((l) => l.quantity === 1)
+    .map((l) => ({ variantId: l.merchandise.id, price: l.cost.totalAmount }))
+}
+
 // Cart attributes ride through every checkout path (Shop Pay, card, etc.) and
 // land on the order as note_attributes, where the orders/create webhook reads
 // them to fire a server-side GA4 purchase event with the right session. This is
