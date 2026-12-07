@@ -70,12 +70,12 @@ const TASTE = [
 
 const QUESTIONS: [string, React.ReactNode][] = [
   ["When does it start?", "Day 1 opens Monday, January 11. Day 30 is Tuesday, February 9."],
-  ["How much time does it take?", "About ten minutes covers most days. The week of spreads is worth a little longer if you have it."],
+  ["How much time does it take?", "Most days are a list or a few lines. The week of spreads is worth a little longer if you have it."],
   ["What if I fall behind?", "Nothing closes. Each day opens on its day and stays open. Do two on a Saturday."],
   ["Can I join after January 11?", "Yes. Every day that has already opened is waiting for you, so you start at Day 1 and catch up at your own pace."],
+  ["Do I need special supplies?", "A notebook and a pen. Any notebook works, and so do the supplies you already have. Day 1 has the list of what Amy uses, if you want it."],
   ["How do I get the class?", "Your link arrives by email after checkout. It opens the class on your phone or laptop, with nothing to log in to. Questions about an order go to help@amytangerine.com."],
   ["Can I give it as a gift?", "Yes, and nothing has to ship. Buy the class, then forward the email with the class link to the person it is for. The link is theirs to keep."],
-  ["Do I need special supplies?", "A notebook and a pen. Any notebook works, and so do the supplies you already have. Day 1 has the list of what Amy uses, if you want it."],
   ["Is this the same as Your Brightest Year Yet?", `Same heart, made new. Your Brightest Year Yet was a six-week workshop in 2020. This is thirty days, with prompts written for 2027. If you took it, your price is ${PAST_STUDENT_PRICE} with the code in your email.`],
   ["How long do I have access?", "For good. The link in your email never expires."],
 ]
@@ -225,7 +225,7 @@ export default async function BrightestMonthSalesPage({ searchParams }: { search
       <section className="mt-14 md:mt-20 max-w-3xl">
         <h2 className="text-2xl font-bold mb-4">It makes a good gift</h2>
         <p className="text-lg leading-relaxed">
-          Nothing ships, so it arrives the minute you buy it. Forward the email with the class link to the person it is for, and the class is theirs.
+          It arrives by email the minute you buy it, so there is nothing to ship. Forward the email with the class link to the person it is for, and the class is theirs.
         </p>
       </section>
 

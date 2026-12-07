@@ -44,7 +44,7 @@ export const BRIGHTEST_MONTH_DAYS: ClassDay[] = [
   {
     day: 6,
     title: "What you did every day",
-    prompt: { key: "d06", steps: ["Write out the things you did consistently in 2026.","Not what you wish you did every day, just what you actually did.","Circle the ones you want to keep."] },
+    prompt: { key: "d06", steps: ["Write out the things you did consistently in 2026.","Leave out what you wish you did every day: list just what you actually did.","Circle the ones you want to keep."] },
     body: [],
   },
   {
