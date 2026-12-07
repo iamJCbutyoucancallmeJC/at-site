@@ -56,7 +56,7 @@ function isHappyMailItem(item: CartItem): boolean {
 // Items that never ship (2026-11-26, t2113): every printable (all 22 handles start
 // "printable-", none requires shipping), the Glimmers and Gratitude class, the gift.
 // Read by handle, like Happy Mail above, so carts already saved in a browser work too.
-const NO_SHIP_HANDLES = new Set(["glimmers-and-gratitude", "give-happy-mail-gift"])
+const NO_SHIP_HANDLES = new Set(["glimmers-and-gratitude", "brightest-month", "give-happy-mail-gift"])
 function isNoShipItem(item: CartItem): boolean {
   return item.productHandle.startsWith("printable-") || NO_SHIP_HANDLES.has(item.productHandle)
 }

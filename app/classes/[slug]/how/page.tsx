@@ -7,7 +7,7 @@ import PageEngagementTracker from "@/components/page-engagement-tracker"
 import GuidedPlayer from "@/components/class/guided-player"
 import { getClass } from "@/lib/classes"
 import { getClassClaim } from "@/lib/class-session"
-import { getContainerCues } from "@/lib/class-content"
+import { getContainerCues, getHowCopy } from "@/lib/class-content"
 import { getAnswers } from "@/lib/class-answers"
 import { playbackSource } from "@/lib/video"
 
@@ -21,6 +21,7 @@ export default async function ClassHowPage({ params }: { params: Promise<{ slug:
   if (!claim) redirect(`/classes/${slug}`)
   const src = c.walkthroughVideo ? await playbackSource(c.walkthroughVideo) : null
   const answers = await getAnswers(claim)
+  const how = getHowCopy(slug)
 
   return (
     <main className="max-w-4xl mx-auto px-6 pt-12 pb-24">
@@ -35,6 +36,12 @@ export default async function ClassHowPage({ params }: { params: Promise<{ slug:
       </p>
       {src ? (
         <GuidedPlayer slug={slug} hls={src.hls} hlsQuery={src.hlsQuery} mp4={src.mp4} poster={src.poster} cues={getContainerCues(slug, "walkthrough")} answers={answers} />
+      ) : how.length ? (
+        <div className="max-w-2xl space-y-5 text-[17px] leading-relaxed" style={{ color: "var(--color-ink)" }}>
+          {how.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
+        </div>
       ) : (
         <div className="max-w-2xl space-y-5 text-[17px] leading-relaxed" style={{ color: "var(--color-ink)" }}>
           <p>Each morning a new day opens on the class page and stays open. Open it, read the steps, and do them in your journal: write the date, write two or three lines. Some days that is it. Some days you add a scrap or a sticker.</p>

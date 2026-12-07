@@ -37,6 +37,9 @@ export type ClassDef = {
   // The public "the class is open" video (script 1), on the sales page. Same Bunny
   // library, signed server-side like the class clips; nothing goes to YouTube.
   openVideo?: string
+  // false = no question box on the class home. The box promises an answer on
+  // camera in the middle of the month, so a class without that video leaves it off.
+  questionBox?: boolean
   // The public sales page for the class (app/<path>/page.tsx reads this row).
   sales: {
     path: string // e.g. "/glimmers"
@@ -81,6 +84,32 @@ export const CLASSES: ClassDef[] = [
       onSaleDate: "2026-10-30", // the target once Amy says yes (10/29); was 10/26 before the hold
       productHandle: "glimmers-and-gratitude",
       price: 45,
+    },
+  },
+  {
+    slug: "brightest-month",
+    title: "Brightest Month",
+    // 15621822546240: the product "Brightest Month", $37, SKU CLASS-BRIGHTEST-MONTH-2027,
+    // digital, tax off, created DRAFT 2026-12-07 (vault t2427). scripts/class-go-live.mjs
+    // brightest-month --open puts it on sale (JC's press, planned Thu 12/17).
+    productIds: [15621822546240],
+    skuPrefix: "CLASS-BRIGHTEST-MONTH",
+    // Day 1 is Monday January 11, 2027; Day 30 is Tuesday February 9 (Amy picked the
+    // class 12/5, JC's yes 12/7).
+    startDate: "2027-01-11",
+    days: 30,
+    tagline: "Thirty days to set up your year, one page at a time.",
+    welcomeVideo: process.env.BRIGHTEST_MONTH_WELCOME_VIDEO_ID || undefined,
+    walkthroughVideo: process.env.BRIGHTEST_MONTH_WALKTHROUGH_VIDEO_ID || undefined,
+    openVideo: process.env.BRIGHTEST_MONTH_OPEN_VIDEO_ID || undefined,
+    // No mid-month question-and-answer video is planned for this class.
+    questionBox: false,
+    sales: {
+      path: "/brightest-month",
+      live: false, // hidden on production until the on-sale commit, with class-go-live --open
+      onSaleDate: "2026-12-17",
+      productHandle: "brightest-month",
+      price: 37,
     },
   },
 ]

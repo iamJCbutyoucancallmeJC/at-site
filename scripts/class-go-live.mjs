@@ -19,6 +19,7 @@ import { readFileSync } from "node:fs";
 
 const CLASSES = {
   glimmers: { product: "gid://shopify/Product/15428447371584", handle: "glimmers-and-gratitude", price: 45 },
+  "brightest-month": { product: "gid://shopify/Product/15621822546240", handle: "brightest-month", price: 37 },
 };
 const ONLINE_STORE = "gid://shopify/Publication/290470854976";
 const US_CATALOG = "gid://shopify/Publication/296161968448"; // MarketCatalog 148247937344 "HM US Catalog" (the US market's only catalog)

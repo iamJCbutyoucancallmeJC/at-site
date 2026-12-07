@@ -133,9 +133,11 @@ export default async function ClassHome({
         })}
       </ol>
 
-      <section className="mt-16 max-w-[520px]">
-        <QuestionBox slug={slug} initial={asked} max={QUESTION_MAX_CHARS} />
-      </section>
+      {c.questionBox !== false ? (
+        <section className="mt-16 max-w-[520px]">
+          <QuestionBox slug={slug} initial={asked} max={QUESTION_MAX_CHARS} />
+        </section>
+      ) : null}
 
       {qa ? (
         <section className="mt-14">
