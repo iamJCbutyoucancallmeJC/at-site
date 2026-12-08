@@ -49,6 +49,10 @@ export type ClassDef = {
     // ruled price it shows until then.
     productHandle: string
     price: number // USD
+    // The /shop lead tile and the teal header button. They show while the class is
+    // live unless this says false; the sales page itself stays up either way, so
+    // links in old emails and posts still land (see classPromoted).
+    promoted?: boolean
   }
 }
 
@@ -81,12 +85,19 @@ export const CLASSES: ClassDef[] = [
       onSaleDate: "2026-10-30", // the target once Amy says yes (10/29); was 10/26 before the hold
       productHandle: "glimmers-and-gratitude",
       price: 45,
+      promoted: false, // the November class is over: tile and header button down (JC 12/8); /glimmers stays
     },
   },
 ]
 
 export function getClass(slug: string): ClassDef | null {
   return CLASSES.find((c) => c.slug === slug) ?? null
+}
+
+// Whether the class gets the /shop lead tile and the header button: live, and not
+// taken down with `promoted: false`.
+export function classPromoted(c: ClassDef | null): boolean {
+  return !!c && c.sales.live && c.sales.promoted !== false
 }
 
 // Which class (if any) a Shopify order line item unlocks.

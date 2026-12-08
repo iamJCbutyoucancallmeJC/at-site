@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useEffect, useRef, useState } from "react"
-import { getClass } from "@/lib/classes"
+import { classPromoted, getClass } from "@/lib/classes"
 import Link from "next/link"
 import Image from "next/image"
 import { usePathname } from "next/navigation"
@@ -21,7 +21,8 @@ type NavChild = { label: string; href: string; external?: boolean }
 type NavItem = { label: string; href?: string; external?: boolean; children?: NavChild[] }
 
 // Teal is the class button in the button family (globals.css --color-teal: "Workshop/class buttons").
-const CLASS_PILL = getClass("glimmers")?.sales.live ? { label: "Glimmers and Gratitude", href: "/glimmers" } : null
+// Shown while the class is promoted (lib/classes.ts classPromoted); Glimmers came down 12/8.
+const CLASS_PILL = classPromoted(getClass("glimmers")) ? { label: "Glimmers and Gratitude", href: "/glimmers" } : null
 
 const NAV_LINKS: NavItem[] = [
   {
@@ -162,7 +163,8 @@ export default function Nav() {
         </Link>
 
         <div className="flex-1 flex items-center justify-center gap-8">
-          {NAV_LINKS.filter((link) => link.href !== CLASS_PILL?.href).map((link) =>
+          {/* Skip only the class pill's own row; with no pill, undefined === undefined would drop Fun Stuff. */}
+          {NAV_LINKS.filter((link) => !CLASS_PILL || link.href !== CLASS_PILL.href).map((link) =>
             link.children ? (
               <div key={link.label} className="relative group">
                 {link.href ? (
