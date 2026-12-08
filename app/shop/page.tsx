@@ -7,6 +7,7 @@ import { parseSort } from "@/lib/shop-sort"
 import { getClass } from "@/lib/classes"
 import ShopRefreshBanner from "@/components/shop-refresh-banner"
 import { msUntilOpen } from "@/lib/shop-refresh"
+import ShopPauseBanner from "@/components/shop-pause"
 
 // Dynamic rendering: grid varies by visitor country (Markets-scoped products).
 export const dynamic = "force-dynamic"
@@ -37,6 +38,9 @@ export default async function ShopPage({
 
       {/* Small Business Saturday refresh (t2113): the same time as the email, gone once the shop opens. */}
       {msUntilOpen() > 0 && <ShopRefreshBanner />}
+
+      {/* Holiday break (vault t2272): renders only while lib/shop-pause.ts says the shop is paused. */}
+      <ShopPauseBanner />
 
       <ShopGrid products={products} activeCategory={activeCategory} sort={sort} leadTiles={leadTiles} />
 

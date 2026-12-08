@@ -66,6 +66,12 @@ export function isPreorderProduct(p: ShopifyProduct): boolean {
   return buyable.length > 0 && buyable.every((v) => v.currentlyNotInStock === true)
 }
 
+/** Ships from the studio: a thing in a package, not a download or a subscription.
+ *  The holiday break (lib/shop-pause.ts) pauses exactly these. */
+export function shipsFromStudio(p: ShopifyProduct): boolean {
+  return !isDigitalProduct(p) && !isSubscriptionProduct(p)
+}
+
 /** "Default Title" is Shopify's placeholder for a product with no options; show nothing for it. */
 export function variantLabel(v: ShopifyVariant): string {
   return v.title === "Default Title" ? "" : v.title
