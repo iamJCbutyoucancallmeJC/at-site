@@ -38,17 +38,13 @@ export function shopIsPaused(now: Date = new Date()): boolean {
 // Copy (drafts for Amy; one home, so a wording change is one edit).
 export const PAUSE_EYEBROW = "Holiday break"
 export const PAUSE_HEADLINE = "We're taking a break"
-// The banner's sentence with its links (JC 12/8): plain strings and { text, href }
-// pieces, read in order. It says when we are back, never the day someone missed.
-export type PauseBodyPart = string | { text: string; href: string }
-export const PAUSE_BODY: PauseBodyPart[] = [
-  `We'll be back ${SHOP_REOPEN_LABEL}. Need your Amy fix now? `,
-  { text: "Happy Mail", href: "/happy-mail" },
-  ", including ",
-  { text: "sending it as a gift", href: "/gift" },
-  ", and ",
-  { text: "the printables", href: "/shop?category=printables" },
-  " are open.",
+// The banner (JC 12/8): it says when we are back, never the day someone missed, and
+// what is open goes on buttons, not text links. Button labels match the footer's.
+export const PAUSE_BODY = `We'll be back ${SHOP_REOPEN_LABEL}. Need your Amy fix in the meantime? Happy Mail and the printables are open the whole time.`
+export const PAUSE_BUTTONS: { label: string; href: string; primary?: boolean }[] = [
+  { label: "Join Happy Mail", href: "/happy-mail", primary: true },
+  { label: "Give Happy Mail", href: "/gift" },
+  { label: "Shop printables", href: "/shop?category=printables" },
 ]
 export const PAUSE_BUY_LINE = `Back in the shop ${SHOP_REOPEN_LABEL}.`
 export const PAUSE_BUY_SUBLINE = "Happy Mail and the printables are open over the holidays."

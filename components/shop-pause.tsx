@@ -1,8 +1,9 @@
 "use client"
 
-import React, { useEffect, useState } from "react"
+import { useEffect, useState } from "react"
 import Link from "next/link"
-import { PAUSE_BODY, PAUSE_EYEBROW, PAUSE_HEADLINE, shopIsPaused } from "@/lib/shop-pause"
+import { trackEvent } from "@/lib/analytics"
+import { PAUSE_BODY, PAUSE_BUTTONS, PAUSE_EYEBROW, PAUSE_HEADLINE, shopIsPaused } from "@/lib/shop-pause"
 
 // The holiday break (vault t2272). Returns null until mounted, then whether the shop
 // is paused in Pacific time. Same shape as useHmClosed (components/hm-closed.tsx): the
@@ -29,17 +30,21 @@ export default function ShopPauseBanner() {
         <h2 className="text-[22px] md:text-[28px] font-bold leading-[1.2] tracking-tight mb-2" style={{ color: "var(--color-ink)" }}>
           {PAUSE_HEADLINE}
         </h2>
-        <p className="text-[16px] md:text-[18px] leading-relaxed max-w-[42rem]" style={{ color: "var(--color-ink)" }}>
-          {PAUSE_BODY.map((part, i) =>
-            typeof part === "string" ? (
-              <React.Fragment key={i}>{part}</React.Fragment>
-            ) : (
-              <Link key={i} href={part.href} className="font-semibold underline underline-offset-[3px]">
-                {part.text}
-              </Link>
-            ),
-          )}
+        <p className="text-[16px] md:text-[18px] leading-relaxed max-w-[42rem] mb-5" style={{ color: "var(--color-ink)" }}>
+          {PAUSE_BODY}
         </p>
+        <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3">
+          {PAUSE_BUTTONS.map((b) => (
+            <Link
+              key={b.href}
+              href={b.href}
+              className={`${b.primary ? "cta-primary" : "cta-secondary"} w-full sm:w-auto text-center`}
+              onClick={() => trackEvent("section_link_click", { section: "holiday_break", cta_text: b.label, page: "shop" })}
+            >
+              {b.label}
+            </Link>
+          ))}
+        </div>
       </div>
     </section>
   )
