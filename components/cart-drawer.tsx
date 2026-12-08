@@ -12,6 +12,8 @@ import { HM_VARIANT_6MONTH_GID } from "@/lib/happy-mail-content"
 import { isChromelessRoute, isQuietRoute } from "@/lib/chromeless-routes"
 import { stashPendingCartToken, readLastShopifyCartId, rememberShopifyCartId } from "@/lib/pending-checkout-tokens"
 import { CART_NUDGE, SHIP_TIME_LINE } from "@/lib/shop-copy"
+import { useShopPaused } from "@/components/shop-pause"
+import { PAUSE_CART_LINE } from "@/lib/shop-pause"
 
 // The cart drawer (design finish, Phase 2, 2026-11-10): a sheet that rises from the
 // bottom of a phone (16px top radius) and slides in from the right on desktop (16px
@@ -87,6 +89,9 @@ export default function CartDrawer() {
   // The shipping lines below (the $8 nudge, ship time, USPS rates) need at least one
   // item that ships: a printables-only cart has no package.
   const hasShippableItems = items.some((i) => !isHappyMailItem(i) && !isNoShipItem(i))
+  // Holiday break (vault t2272): a cart filled before the 16th can still check out;
+  // the ship-time line tells it when the package goes out.
+  const paused = useShopPaused()
 
   const [checkingOut, setCheckingOut] = useState(false)
 
@@ -339,7 +344,7 @@ export default function CartDrawer() {
               </span>
             </div>
 
-            {CART_NUDGE && hasShippableItems && (
+            {CART_NUDGE && hasShippableItems && !paused && (
               <p className="text-[13px] leading-snug mb-3" style={{ color: "var(--color-ink-soft)" }}>
                 {CART_NUDGE}
               </p>
@@ -348,7 +353,7 @@ export default function CartDrawer() {
             {/* Amy's ship time (2026-11-26, m209); the product page says the same. */}
             {hasShippableItems && (
               <p className="text-[13px] leading-snug mb-3" style={{ color: "var(--color-ink-soft)" }}>
-                {SHIP_TIME_LINE}
+                {paused ? PAUSE_CART_LINE : SHIP_TIME_LINE}
               </p>
             )}
 

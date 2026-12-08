@@ -12,8 +12,11 @@ import {
   neverPreorder,
   isSubscriptionProduct,
   optionName,
+  shipsFromStudio,
   variantLabel,
 } from "@/lib/product-state"
+import { useShopPaused } from "@/components/shop-pause"
+import { PAUSE_BUY_LINE, PAUSE_BUY_SUBLINE, SHOP_PAUSE_FROM } from "@/lib/shop-pause"
 import {
   DIGITAL_LINE,
   PREORDER_LINE,
@@ -54,8 +57,15 @@ export default function BuyBox({
       ? formatMoney(variant.compareAtPrice)
       : null
   const available = !!variant && variant.availableForSale
+  // Holiday break (vault t2272): a thing that ships shows the reopen line in place of
+  // the button. While the switch is set, hold the button's place until the date check
+  // has run in the browser, as the Happy Mail cap did (components/hm-closed.tsx).
+  const paused = useShopPaused()
+  const pauseApplies = SHOP_PAUSE_FROM !== null && available && shipsFromStudio(product)
+  const pausedHere = pauseApplies && paused === true
+  const pauseUnknown = pauseApplies && paused === null
   const freeUs = product.description.toLowerCase().includes("free us shipping")
-  const shippingLine = !available
+  const shippingLine = !available || pausedHere || pauseUnknown
     ? null
     : digital
       ? DIGITAL_LINE
@@ -118,7 +128,21 @@ export default function BuyBox({
       )}
 
       <div className="mt-5">
-        {available && variant ? (
+        {pauseUnknown ? (
+          <div aria-hidden style={{ minHeight: 48 }} />
+        ) : pausedHere ? (
+          <div>
+            <p className="text-[16px] font-semibold" style={{ color: "var(--color-ink)" }}>
+              {PAUSE_BUY_LINE}
+            </p>
+            <p className="mt-1 text-[13px] leading-snug" style={{ color: "var(--color-ink-soft)" }}>
+              {PAUSE_BUY_SUBLINE}{" "}
+              <a href="/happy-mail" className="font-semibold underline underline-offset-[3px]">
+                See Happy Mail
+              </a>
+            </p>
+          </div>
+        ) : available && variant ? (
           <AddToCartButton
             variantId={variant.id}
             productTitle={cartTitle}
