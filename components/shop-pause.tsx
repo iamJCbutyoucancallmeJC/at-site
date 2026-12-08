@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import React, { useEffect, useState } from "react"
 import Link from "next/link"
 import { PAUSE_BODY, PAUSE_EYEBROW, PAUSE_HEADLINE, shopIsPaused } from "@/lib/shop-pause"
 
@@ -29,12 +29,17 @@ export default function ShopPauseBanner() {
         <h2 className="text-[22px] md:text-[28px] font-bold leading-[1.2] tracking-tight mb-2" style={{ color: "var(--color-ink)" }}>
           {PAUSE_HEADLINE}
         </h2>
-        <p className="text-[16px] md:text-[18px] leading-relaxed max-w-[42rem] mb-4" style={{ color: "var(--color-ink)" }}>
-          {PAUSE_BODY}
+        <p className="text-[16px] md:text-[18px] leading-relaxed max-w-[42rem]" style={{ color: "var(--color-ink)" }}>
+          {PAUSE_BODY.map((part, i) =>
+            typeof part === "string" ? (
+              <React.Fragment key={i}>{part}</React.Fragment>
+            ) : (
+              <Link key={i} href={part.href} className="font-semibold underline underline-offset-[3px]">
+                {part.text}
+              </Link>
+            ),
+          )}
         </p>
-        <Link href="/happy-mail" className="cta-primary inline-block">
-          See Happy Mail
-        </Link>
       </div>
     </section>
   )

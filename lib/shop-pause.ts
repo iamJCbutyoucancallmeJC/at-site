@@ -37,8 +37,19 @@ export function shopIsPaused(now: Date = new Date()): boolean {
 
 // Copy (drafts for Amy; one home, so a wording change is one edit).
 export const PAUSE_EYEBROW = "Holiday break"
-export const PAUSE_HEADLINE = "The shop is taking a holiday break"
-export const PAUSE_BODY = `The last day to order for Christmas was December 15. Stickers, stamps and paper goods are back ${SHOP_REOPEN_LABEL}. Happy Mail, the Happy Mail gift and the printables are open the whole time.`
+export const PAUSE_HEADLINE = "We're taking a break"
+// The banner's sentence with its links (JC 12/8): plain strings and { text, href }
+// pieces, read in order. It says when we are back, never the day someone missed.
+export type PauseBodyPart = string | { text: string; href: string }
+export const PAUSE_BODY: PauseBodyPart[] = [
+  `We'll be back ${SHOP_REOPEN_LABEL}. Need your Amy fix now? `,
+  { text: "Happy Mail", href: "/happy-mail" },
+  ", including ",
+  { text: "sending it as a gift", href: "/gift" },
+  ", and ",
+  { text: "the printables", href: "/shop?category=printables" },
+  " are open.",
+]
 export const PAUSE_BUY_LINE = `Back in the shop ${SHOP_REOPEN_LABEL}.`
 export const PAUSE_BUY_SUBLINE = "Happy Mail and the printables are open over the holidays."
 export const PAUSE_CART_LINE = `The shop is on a holiday break, so anything that ships goes out the week of ${SHOP_REOPEN_SHORT}.`
