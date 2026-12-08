@@ -218,7 +218,7 @@ export const EVENTS: SiteEvent[] = [
     dates: "November 7, 2026",
     sortDate: "2026-11-07",
     blurb:
-      "Paper World's Las Vegas stop: one day of stationery vendors and workshops at Virgin Hotels. Amy has a table and teaches a workshop that has already sold out.",
+      "Paper World's Las Vegas stop: one day of stationery vendors and workshops at Virgin Hotels. Amy had a table on the show floor and taught a workshop that sold out ahead of the day.",
     meetAmy:
       "Come find Amy's table on the show floor, 11am to 6pm. Shopping is open to everyone; the workshop seats are gone.",
     detailPage: true,
@@ -252,7 +252,7 @@ export const EVENTS: SiteEvent[] = [
     dates: "October 23–25, 2026",
     sortDate: "2026-10-23",
     blurb:
-      "Amy is back near Houston for Little Craft Fest's spooky fall edition, teaching two Traveler's Notebook workshops. Each comes with a kit made just for that class, exclusive sticker sheets, and a few never-before-released goodies.",
+      "Amy went back to Conroe, near Houston, for Little Craft Fest's spooky fall edition and taught two Traveler's Notebook workshops. Each came with a kit made just for that class, exclusive sticker sheets, and a few never-before-released goodies.",
     meetAmy:
       "Take a class with Amy. Seats are sold through Little Craft Place; bring scissors, glue, and a favorite pen or two, and the kit covers the rest.",
     detailPage: true,
@@ -307,10 +307,12 @@ export const EVENTS: SiteEvent[] = [
     label: "Art Show",
     city: "Culver City, CA",
     venue: "Village Well Books & Coffee",
-    dates: "Up now through early October",
-    sortDate: "2026-10-06",
+    // Installed Jul 15, opening night Aug 22, came down about Oct 6. Sorted by
+    // its start, like every other card.
+    dates: "July to early October 2026",
+    sortDate: "2026-07-15",
     blurb:
-      "Amy's paintings are on the walls of the coziest bookstore-café on the west side, and they stay up through about October 6. Drop in any day the shop is open; the work is for sale, and the coffee is good.",
+      "Amy's paintings filled the walls of the coziest bookstore-café on the west side from July into early October.",
     detailPage: true,
     eventUrl: "https://villagewell.com/community/art-gallery",
     // Amy's three, texted 9/23: the wall, a table of people making at the gallery, Amy with friends in front of the work.

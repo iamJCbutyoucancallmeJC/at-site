@@ -74,8 +74,10 @@ export default async function EventDetailPage({ params }: { params: Promise<{ sl
           {event.blurb}
         </p>
 
-        {/* What meeting Amy there looks like (per-event: booth vs walking) */}
-        {event.meetAmy && (
+        {/* What meeting Amy there looks like (per-event: booth vs walking).
+            Upcoming only: once the show has run it reads as an invitation to
+            something that is over. */}
+        {event.meetAmy && !isPast && (
           <p className="mt-4 text-[15px] md:text-[17px] leading-relaxed" style={{ color: "var(--color-ink-soft)" }}>
             {event.meetAmy}
           </p>
