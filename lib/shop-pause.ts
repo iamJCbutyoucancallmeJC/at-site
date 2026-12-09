@@ -15,10 +15,10 @@
 // the exact day.
 
 export const SHOP_PAUSE_FROM: string | null = "2026-12-16"
-export const SHOP_PAUSE_UNTIL = "2027-01-04" // the reopen day: Amy to confirm
-export const SHOP_REOPEN_LABEL = "Monday, January 4"
-export const SHOP_REOPEN_SHORT = "January 4"
-export const SHOP_REOPEN_TINY = "Jan 4"
+export const SHOP_PAUSE_UNTIL = "2027-01-11" // the reopen day: Amy 12/8 (vault CDQ d106)
+export const SHOP_REOPEN_LABEL = "Monday, January 11"
+export const SHOP_REOPEN_SHORT = "January 11"
+export const SHOP_REOPEN_TINY = "Jan 11"
 
 export function pacificYmd(now: Date = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", {
