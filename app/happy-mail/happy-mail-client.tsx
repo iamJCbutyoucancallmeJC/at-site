@@ -7,7 +7,7 @@
 // happens without scrolling. Chosen 2026-05-27 from Option A/B/C preview;
 // previous design archived in git history (commit prior to FNF branch merge).
 
-import { useEffect, useRef, useState } from "react"
+import { Suspense, useEffect, useRef, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
@@ -58,8 +58,19 @@ function SubscribeButton({ plan, dark = true }: { plan: "monthly" | "6-month"; d
   )
 }
 
-export default function HappyMailClient() {
+// Reads ?plan= on its own, inside its own Suspense boundary. useSearchParams makes
+// everything above its nearest Suspense bail out of prerendering, and when the whole
+// page called it the server HTML carried no hero at all: the box images only existed
+// after hydration and mobile LCP sat near 6 s (t2446, 2026-12-10). Renders nothing.
+function PlanParam({ onPlan }: { onPlan: (plan: string | null) => void }) {
   const searchParams = useSearchParams()
+  const plan = searchParams.get("plan")
+  useEffect(() => { onPlan(plan) }, [plan, onPlan])
+  return null
+}
+
+export default function HappyMailClient() {
+  const [planParam, setPlanParam] = useState<string | null>(null)
   const sixMonthRef = useRef<HTMLDivElement>(null)
   // When arriving with ?plan=6-month (e.g. a 6-Month cart item redirected here from
   // /shop/happy-mail), pre-emphasize the 6-Month card and scroll the plan picker into
@@ -68,7 +79,7 @@ export default function HappyMailClient() {
   // October 2026 cap (t1702): null until mounted, then closed/open in Pacific time.
   const closed = useHmClosed()
   useEffect(() => {
-    if (searchParams.get("plan") !== "6-month") return
+    if (planParam !== "6-month") return
     setHighlight6mo(true)
     // Defer scroll until after paint so the section is laid out.
     const id = window.setTimeout(() => {
@@ -80,10 +91,13 @@ export default function HappyMailClient() {
       window.clearTimeout(id)
       window.clearTimeout(fade)
     }
-  }, [searchParams])
+  }, [planParam])
 
   return (
     <main className="min-h-screen" style={{ background: "var(--color-white)" }}>
+      <Suspense fallback={null}>
+        <PlanParam onPlan={setPlanParam} />
+      </Suspense>
       <PageEngagementTracker page="happy-mail" />
 
       <section className="px-4 md:px-10 pt-10 md:pt-16 pb-8 md:pb-10">
