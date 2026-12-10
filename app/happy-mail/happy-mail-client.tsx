@@ -92,10 +92,12 @@ export default function HappyMailClient() {
           <h1 className="text-[40px] md:text-[56px] font-bold leading-[1.02] tracking-[-0.02em] mb-4" style={{ color: "var(--color-ink)" }}>Every month, a letter from Amy.</h1>
           <p className="text-[18px] leading-relaxed max-w-xl mb-8" style={{ color: "var(--color-ink-soft)" }}>The good kind of mail.</p>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 md:gap-4 mb-8">
+            {/* The four box tiles are the hero: all sit in the first mobile viewport and
+                one of them is the LCP element, so none may lazy-load (t2446). */}
             {BOX_CONTENTS.map((item) => (
               <div key={item.label}>
                 <div className="relative aspect-square rounded-xl overflow-hidden mb-2" style={{ background: "var(--color-paper)" }}>
-                  <Image src={item.img} alt={item.label} fill className="object-cover" sizes="(max-width: 768px) 50vw, 25vw" />
+                  <Image src={item.img} alt={item.label} fill priority className="object-cover" sizes="(max-width: 768px) 50vw, 25vw" />
                 </div>
                 <p className="text-[14px] font-semibold leading-snug" style={{ color: "var(--color-ink)" }}>{item.label}</p>
                 <p className="text-[13px] leading-snug" style={{ color: "var(--color-ink-soft)" }}>{item.body}</p>
