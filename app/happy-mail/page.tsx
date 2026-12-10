@@ -5,15 +5,12 @@
 // longer needs to fork by country. International HM subscribers reach the intl product through
 // /shop or the explanatory cross-link on the intl PDP.
 
-import { Suspense } from "react"
 import HappyMailClient from "./happy-mail-client"
 
-// HappyMailClient reads ?plan= via useSearchParams (to pre-select the 6-Month plan when
-// redirected here from a 6-Month cart item), which requires a Suspense boundary.
+// No Suspense here (t2446, 2026-12-10). The ?plan= read lives in its own small Suspense
+// inside HappyMailClient. A page-level boundary outlined the whole <main> into a hidden
+// div swapped in by script, so a paint before the swap showed the footer under the nav
+// and mobile CLS read 0.93.
 export default function HappyMailPage() {
-  return (
-    <Suspense>
-      <HappyMailClient />
-    </Suspense>
-  )
+  return <HappyMailClient />
 }
