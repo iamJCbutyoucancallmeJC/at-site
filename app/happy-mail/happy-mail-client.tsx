@@ -124,6 +124,11 @@ export default function HappyMailClient() {
       <section id="subscribe" className="px-4 md:px-10 pb-12 md:pb-16">
         <p className="max-w-2xl mx-auto mb-7 p-4 rounded-lg text-center bg-[var(--color-orange-light)]">
           Giving Happy Mail to someone? <Link className="font-semibold underline underline-offset-4" href="/gift">Give six months for $72</Link>. They redeem with their own address.
+          {/* This plan ships to US addresses only; a UK buyer reached checkout with it and was refused
+              (2026-12-11). Static on purpose: no geo routing, nothing that lands after load (t2446). */}
+          <span className="block mt-2">
+            Outside the US? <Link className="font-semibold underline underline-offset-4" href="/happy-mail-international">International Happy Mail</Link> goes to 19 countries.
+          </span>
         </p>
         {closed ? (
           <div className="max-w-2xl mx-auto">
