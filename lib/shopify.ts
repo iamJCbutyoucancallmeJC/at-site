@@ -8,6 +8,8 @@
  * Storefront API version: 2025-01
  */
 
+import { arrivalAttributes } from "@/lib/arrival"
+
 const SHOPIFY_DOMAIN = process.env.SHOPIFY_STORE_DOMAIN!
 const SHOPIFY_TOKEN = process.env.SHOPIFY_STOREFRONT_TOKEN!
 const API_VERSION = "2025-01"
@@ -414,7 +416,7 @@ export async function createGiftCart(variantId: string, attributes: CartAttribut
     }
   `
   const data = await shopifyFetch<{ cartCreate: { cart: ShopifyCart | null; userErrors: { message: string }[] } }>(query, {
-    input: { lines: [{ merchandiseId: variantId, quantity: 1, attributes }] },
+    input: { lines: [{ merchandiseId: variantId, quantity: 1, attributes }], attributes: await arrivalAttributes() },
   })
   if (data.cartCreate.userErrors.length || !data.cartCreate.cart || data.cartCreate.cart.lines.nodes.length !== 1) {
     throw new Error("Gift cart creation failed")
@@ -449,8 +451,14 @@ export async function createCart(attributes?: CartAttribute[]): Promise<ShopifyC
   const nonce: CartAttribute = { key: "_checkout_nonce", value: crypto.randomUUID() }
 
   // Drop empty-valued attributes; Shopify rejects empty-string attribute values.
-  const attrs = [...(attributes ?? []), nonce].filter((a) => a.value)
+  // Where the visitor first came from (lib/arrival.ts), so the order carries its
+  // own source. Caller-supplied keys win on a clash.
+  const arrival = (await arrivalAttributes()).filter((x) => !(attributes ?? []).some((a) => a.key === x.key))
+  const attrs = [...(attributes ?? []), ...arrival, nonce].filter((a) => a.value)
   const input = attrs.length ? { attributes: attrs } : undefined
+  if (process.env.NODE_ENV === "development") {
+    console.log("[cart] attributes", attrs.filter((x) => x.key !== "_checkout_nonce"))
+  }
 
   const data = await shopifyFetch<{ cartCreate: { cart: ShopifyCart } }>(query, { input })
   return data.cartCreate.cart
