@@ -4,9 +4,11 @@
 import "server-only"
 import type { ClassDay } from "@/content/classes/glimmers"
 import { GLIMMERS_DAYS, GLIMMERS_CONTAINER, type ContainerCue } from "@/content/classes/glimmers"
+import { BRUSH_LETTERING_LESSONS } from "@/content/classes/brush-lettering"
 
 const DAYS_BY_SLUG: Record<string, ClassDay[]> = {
   glimmers: GLIMMERS_DAYS,
+  "brush-lettering": BRUSH_LETTERING_LESSONS,
 }
 
 export function getClassDays(slug: string): ClassDay[] {

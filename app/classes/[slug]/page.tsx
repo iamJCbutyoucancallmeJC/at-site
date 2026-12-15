@@ -4,7 +4,7 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import PageEngagementTracker from "@/components/page-engagement-tracker"
-import { getClass, isDayOpenOn, unlockDate, formatUnlockDate } from "@/lib/classes"
+import { getClass, isDayOpenOn, unlockDate, formatUnlockDate, isLibrary, unitLabel } from "@/lib/classes"
 import { viewerDate } from "@/lib/class-viewer"
 import { getClassClaim } from "@/lib/class-session"
 import { getClassDays, getContainerCues } from "@/lib/class-content"
@@ -35,6 +35,8 @@ export default async function ClassHome({
   if (!c) notFound()
   const claim = await getClassClaim(slug)
   const sp = await searchParams
+  const library = isLibrary(c)
+  const unit = unitLabel(c)
 
   if (!claim) {
     return (
@@ -47,16 +49,16 @@ export default async function ClassHome({
           {sp.locked ? "That link didn't work" : "This page is for the class"}
         </h1>
         <p className="text-[15px] leading-relaxed mb-6" style={{ color: "var(--color-ink-soft)" }}>
-          Your class link is in the email you got when you signed up. Open that link
-          and this page unlocks on this device. It works on as many devices as you
-          like, and it never expires.
+          {library
+            ? "Your class link is in the email Amy sent when this class moved here from the old course site. Open that link and this page unlocks on this device. It works on as many devices as you like, and it never expires."
+            : "Your class link is in the email you got when you signed up. Open that link and this page unlocks on this device. It works on as many devices as you like, and it never expires."}
         </p>
         <p className="text-[14px] leading-relaxed" style={{ color: "var(--color-ink-soft)" }}>
           Can&apos;t find it? Write to{" "}
           <a href="mailto:help@amytangerine.com" className="underline underline-offset-2" style={{ color: "var(--color-orange-ink)" }}>
             help@amytangerine.com
           </a>{" "}
-          with the email you ordered with and we&apos;ll send it again.
+          with {library ? "the email you took the class with" : "the email you ordered with"} and we&apos;ll send it again.
         </p>
       </main>
     )
@@ -69,9 +71,9 @@ export default async function ClassHome({
   // The student's own calendar date, so the "Today" chip and the open days
   // agree with the date on their wall (not Amy's). See lib/class-viewer.
   const today = await viewerDate(now)
-  const todayN = Array.from({ length: c.days }, (_, i) => i + 1).find((n) => unlockDate(c, n) === today) ?? null
-  const answers = await getAnswers(claim)
-  const asked = await myQuestions(claim)
+  const todayN = library ? null : Array.from({ length: c.days }, (_, i) => i + 1).find((n) => unlockDate(c, n) === today) ?? null
+  const answers = library ? {} : await getAnswers(claim)
+  const asked = library ? [] : await myQuestions(claim)
   const welcome = c.welcomeVideo ? await playbackSource(c.welcomeVideo) : null
   // The mid-month Q&A video, once Amy has recorded it (t1651): under the box it answers.
   const qa = c.qaVideo ? await playbackSource(c.qaVideo) : null
@@ -96,21 +98,23 @@ export default async function ClassHome({
         </section>
       ) : null}
 
+      {library ? null : (
       <p className="text-[14px] mb-10">
         <Link href={`/classes/${slug}/how`} className="underline underline-offset-4" style={{ color: "var(--color-orange-ink)" }}>
           How the class works
         </Link>
       </p>
+      )}
 
       <ol className="divide-y" style={{ borderColor: "var(--color-border)" }}>
         {Array.from({ length: c.days }, (_, i) => i + 1).map((n) => {
           const open = isDayOpenOn(c, n, today)
           const d = days.find((x) => x.day === n)
-          const label = d?.title ?? `Day ${n}`
+          const label = d?.title ?? `${unit} ${n}`
           return (
             <li key={n} className="py-4 flex items-baseline gap-4">
-              <span className="w-14 shrink-0 text-[12px] uppercase tracking-[0.12em] font-semibold" style={{ color: open ? "var(--color-orange)" : "var(--color-ink-soft)" }}>
-                Day {n}
+              <span className={`${library ? "w-20" : "w-14"} shrink-0 text-[12px] uppercase tracking-[0.12em] font-semibold`} style={{ color: open ? "var(--color-orange)" : "var(--color-ink-soft)" }}>
+                {unit} {n}
               </span>
               {open ? (
                 <span className="flex items-baseline gap-3 flex-wrap">
@@ -133,9 +137,11 @@ export default async function ClassHome({
         })}
       </ol>
 
-      <section className="mt-16 max-w-[520px]">
-        <QuestionBox slug={slug} initial={asked} max={QUESTION_MAX_CHARS} />
-      </section>
+      {library ? null : (
+        <section className="mt-16 max-w-[520px]">
+          <QuestionBox slug={slug} initial={asked} max={QUESTION_MAX_CHARS} />
+        </section>
+      )}
 
       {qa ? (
         <section className="mt-14">
@@ -157,7 +163,7 @@ export default async function ClassHome({
       ) : null}
 
       <p className="mt-12 text-[13px] leading-relaxed" style={{ color: "var(--color-ink-soft)" }}>
-        Order #{claim.orderRef}. Questions or a lost link:{" "}
+        {library ? null : <>Order #{claim.orderRef}. </>}Questions or a lost link:{" "}
         <a href="mailto:help@amytangerine.com" className="underline underline-offset-2" style={{ color: "var(--color-orange-ink)" }}>
           help@amytangerine.com
         </a>

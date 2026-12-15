@@ -92,7 +92,7 @@ const QUESTIONS: [string, React.ReactNode][] = [
 
 export default async function GlimmersSalesPage({ searchParams }: { searchParams: Promise<{ code?: string }> }) {
   const c = getClass(SLUG)
-  if (!c || !salesPageVisible(c)) notFound()
+  if (!c || !c.sales || !salesPageVisible(c)) notFound()
   const sp = await searchParams
   const code = typeof sp.code === "string" && CODE_SHAPE.test(sp.code.trim().toUpperCase()) ? sp.code.trim().toUpperCase() : ""
   // v1 "the class is open" (shot 10/8, re-cut 10/15 without the Amazon line), on Bunny.

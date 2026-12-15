@@ -5,7 +5,7 @@ import Link from "next/link"
 import { notFound, redirect } from "next/navigation"
 import PageEngagementTracker from "@/components/page-engagement-tracker"
 import GuidedPlayer from "@/components/class/guided-player"
-import { getClass } from "@/lib/classes"
+import { getClass, isLibrary } from "@/lib/classes"
 import { getClassClaim } from "@/lib/class-session"
 import { getContainerCues } from "@/lib/class-content"
 import { getAnswers } from "@/lib/class-answers"
@@ -17,6 +17,7 @@ export default async function ClassHowPage({ params }: { params: Promise<{ slug:
   const { slug } = await params
   const c = getClass(slug)
   if (!c) notFound()
+  if (isLibrary(c)) redirect(`/classes/${slug}`)
   const claim = await getClassClaim(slug)
   if (!claim) redirect(`/classes/${slug}`)
   const src = c.walkthroughVideo ? await playbackSource(c.walkthroughVideo) : null

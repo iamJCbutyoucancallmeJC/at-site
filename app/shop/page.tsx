@@ -30,7 +30,7 @@ export default async function ShopPage({
   const glimmers = getClass("glimmers")
   const leadTiles =
     activeCategory === "all" && glimmers && classPromoted(glimmers)
-      ? [{ href: "/glimmers", title: "Glimmers and Gratitude: a November class", price: `$${glimmers.sales.price}`, image: { src: "/images/classes/glimmers-amy-journal.jpg", alt: "Amy Tangerine holding her Glimmers and Gratitude journal" } }]
+      ? [{ href: "/glimmers", title: "Glimmers and Gratitude: a November class", price: `$${glimmers.sales?.price ?? ""}`, image: { src: "/images/classes/glimmers-amy-journal.jpg", alt: "Amy Tangerine holding her Glimmers and Gratitude journal" } }]
       : []
 
   return (

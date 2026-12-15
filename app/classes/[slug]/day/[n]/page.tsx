@@ -13,7 +13,7 @@ import PageEngagementTracker from "@/components/page-engagement-tracker"
 import PromptBlock from "@/components/class/prompt-block"
 import GuidedPlayer from "@/components/class/guided-player"
 import DemoPlayer from "@/components/class/demo-player"
-import { getClass, isDayOpenOn, unlockDate, formatUnlockDate } from "@/lib/classes"
+import { getClass, isDayOpenOn, unlockDate, formatUnlockDate, isLibrary } from "@/lib/classes"
 import { viewerDate } from "@/lib/class-viewer"
 import { getClassClaim } from "@/lib/class-session"
 import { getClassDay, getClassDays } from "@/lib/class-content"
@@ -37,6 +37,115 @@ export default async function ClassDayPage({ params }: { params: Promise<{ slug:
   const claim = await getClassClaim(slug)
   if (!claim) redirect(`/classes/${slug}`)
 
+  // A self-paced library (Kajabi move, t2495): every lesson open, watched not logged.
+  if (isLibrary(c)) {
+    const lesson = getClassDay(slug, n)
+    if (!lesson) notFound()
+    const videos = await Promise.all(
+      (lesson.demo ? [lesson.demo].flat() : []).map(async (d) => ({ ...d, src: await playbackSource(d.id) })),
+    )
+    return (
+      <main className="max-w-3xl mx-auto px-6 pt-12 pb-24">
+        <PageEngagementTracker page={`class-${slug}-lesson-${n}`} />
+        <p className="text-[12px] mb-8">
+          <Link href={`/classes/${slug}`} className="underline underline-offset-2" style={{ color: "var(--color-ink-soft)" }}>
+            {c.title}
+          </Link>
+        </p>
+        <p className="text-[12px] uppercase tracking-[0.2em] font-semibold mb-4" style={link}>
+          Lesson {n} of {c.days}
+        </p>
+        <h1 className="text-[28px] md:text-[36px] font-bold leading-tight mb-10" style={{ color: "var(--color-ink)" }}>
+          {lesson.title}
+        </h1>
+        {videos.map((d) =>
+          d.src ? (
+            <div key={d.id} className="mb-12">
+              <DemoPlayer hls={d.src.hls} hlsQuery={d.src.hlsQuery} mp4={d.src.mp4} poster={d.src.poster} caption={d.caption} label={lesson.title} />
+            </div>
+          ) : (
+            <p key={d.id} className="mb-12 text-[15px] italic" style={{ color: "var(--color-ink-soft)" }}>
+              The video for this lesson is not loading right now. Write to help@amytangerine.com and we will sort it out.
+            </p>
+          ),
+        )}
+        <div className="max-w-2xl">
+          {lesson.body.length ? (
+            <div className="space-y-5">
+              {lesson.body.map((para, i) => (
+                <p key={i} className="text-[17px] leading-relaxed" style={{ color: "var(--color-ink)" }}>
+                  {para}
+                </p>
+              ))}
+            </div>
+          ) : null}
+          {(lesson.sections ?? []).map((b, i) =>
+            "p" in b ? (
+              <p
+                key={i}
+                className={b.small ? "mt-5 text-[14px] italic leading-relaxed" : "mt-5 text-[17px] leading-relaxed"}
+                style={{ color: b.small ? "var(--color-ink-soft)" : "var(--color-ink)" }}
+              >
+                {b.p}
+              </p>
+            ) : (
+              <section key={i} className="mt-6">
+                {b.label ? (
+                  <p className="text-[12px] uppercase tracking-[0.2em] font-semibold mt-10 mb-4" style={link}>
+                    {b.label}
+                  </p>
+                ) : null}
+                {(() => {
+                  const items = b.list.map((it) => {
+                    const text = typeof it === "string" ? it : it.text
+                    const links = typeof it === "string" ? [] : it.links
+                    return (
+                      <li key={text} className="text-[16px] leading-relaxed" style={{ color: "var(--color-ink)" }}>
+                        {text}
+                        {links.map((l) => (
+                          <span key={l.href}>
+                            {" "}
+                            <a href={l.href} target="_blank" rel="noopener sponsored" className="underline underline-offset-2" style={link}>
+                              {l.label}
+                            </a>
+                          </span>
+                        ))}
+                      </li>
+                    )
+                  })
+                  return b.ordered ? <ol className="list-decimal pl-6 space-y-2">{items}</ol> : <ul className="list-disc pl-6 space-y-2">{items}</ul>
+                })()}
+              </section>
+            ),
+          )}
+          {lesson.files?.length ? (
+            <ul className="mt-10 space-y-2">
+              {lesson.files.map((f) => (
+                <li key={f.name}>
+                  <a href={`/classes/${slug}/files/${encodeURIComponent(f.name)}`} className="cta-teal cta--compact">
+                    {f.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+        <nav className="mt-14 flex justify-between text-[14px] max-w-2xl">
+          {n > 1 ? (
+            <Link href={`/classes/${slug}/day/${n - 1}`} className="underline underline-offset-2" style={link}>
+              Lesson {n - 1}
+            </Link>
+          ) : <span />}
+          {n < c.days ? (
+            <Link href={`/classes/${slug}/day/${n + 1}`} className="underline underline-offset-2" style={link}>
+              Lesson {n + 1}
+            </Link>
+          ) : <span />}
+        </nav>
+      </main>
+    )
+  }
+
   // Gated on the student's own calendar date, not Pacific (lib/class-viewer).
   const today = await viewerDate()
   const open = isDayOpenOn(c, n, today)
@@ -47,8 +156,10 @@ export default async function ClassDayPage({ params }: { params: Promise<{ slug:
   const demos = await Promise.all(
     (day?.demo ? [day.demo].flat() : []).map(async (d) => ({ ...d, src: await playbackSource(d.id) })),
   )
-  const quote = day?.prompt.quoteBack && answers[day.prompt.quoteBack]
-    ? { label: "You wrote earlier:", text: answers[day.prompt.quoteBack] }
+  // Every daily-class day carries a prompt; the fallback only satisfies the type.
+  const prompt = day?.prompt ?? { key: `d${String(n).padStart(2, "0")}`, steps: [] as string[], quoteBack: undefined as string | undefined }
+  const quote = prompt.quoteBack && answers[prompt.quoteBack]
+    ? { label: "You wrote earlier:", text: answers[prompt.quoteBack] }
     : null
   const isLast = n === c.days
   const allDays = isLast ? getClassDays(slug) : []
@@ -56,7 +167,7 @@ export default async function ClassDayPage({ params }: { params: Promise<{ slug:
   // the typed line is optional, so most students have none (d099, 12/4): every day
   // is listed as a map, and a typed line shows under its day only if there is one.
   const lineFor = (key: string) => answers[key]?.trim() ?? ""
-  const hasLines = allDays.some((d) => lineFor(d.prompt.key))
+  const hasLines = allDays.some((d) => lineFor(d.prompt?.key ?? ""))
 
   return (
     <main className="max-w-4xl mx-auto px-6 pt-12 pb-24">
@@ -89,8 +200,8 @@ export default async function ClassDayPage({ params }: { params: Promise<{ slug:
           answers={answers}
           open
           cues={[
-            ...(day.video.cues ?? []).map((cue) => ({ ...cue, headline: day.title, steps: day.prompt.steps, label: LOG_LABEL, placeholder: LOG_PLACEHOLDER, quoteBack: quote })),
-            ...((day.video.cues ?? []).length ? [] : [{ at: 0, key: day.prompt.key, headline: day.title, steps: day.prompt.steps, label: LOG_LABEL, placeholder: LOG_PLACEHOLDER, quoteBack: quote }]),
+            ...(day.video.cues ?? []).map((cue) => ({ ...cue, headline: day.title, steps: prompt.steps, label: LOG_LABEL, placeholder: LOG_PLACEHOLDER, quoteBack: quote })),
+            ...((day.video.cues ?? []).length ? [] : [{ at: 0, key: prompt.key, headline: day.title, steps: prompt.steps, label: LOG_LABEL, placeholder: LOG_PLACEHOLDER, quoteBack: quote }]),
           ]}
         />
       ) : (
@@ -105,13 +216,13 @@ export default async function ClassDayPage({ params }: { params: Promise<{ slug:
           <div className="flex-1 max-w-[520px]">
             <PromptBlock
               slug={slug}
-              promptKey={day.prompt.key}
+              promptKey={prompt.key}
               headline={day.title}
-              steps={day.prompt.steps}
+              steps={prompt.steps}
               label={LOG_LABEL}
               placeholder={LOG_PLACEHOLDER}
               quoteBack={quote}
-              initial={answers[day.prompt.key] ?? ""}
+              initial={answers[prompt.key] ?? ""}
             />
           </div>
         </div>
@@ -180,7 +291,7 @@ export default async function ClassDayPage({ params }: { params: Promise<{ slug:
               </p>
               <ol className="space-y-3">
                 {allDays.map((d) => {
-                  const line = lineFor(d.prompt.key)
+                  const line = lineFor(d.prompt?.key ?? "")
                   return (
                     <li key={d.day} className={line ? "py-2" : undefined}>
                       <p className={`text-[12px] uppercase tracking-[0.12em] font-semibold${line ? " mb-1" : ""}`} style={{ color: "var(--color-ink-soft)" }}>
