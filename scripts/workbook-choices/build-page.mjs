@@ -1,4 +1,6 @@
-// The workbook choices page (vault: Craft a Life You Love Workbook), served at /choices/<token>.
+// The playbook choices page (vault: Craft a Life You Love Playbook), served at /choices/<token>.
+// (Amy renamed the workbook to a playbook on 12/15; the script folder, config file, table,
+// localStorage key and route keep the old identifiers so her link and saved state keep working.)
 //
 //   node scripts/workbook-choices/build-page.mjs <path to amy-choices-prototype.html>
 //
@@ -57,7 +59,7 @@ patch(
 )
 
 patch(
-  `case "mail":\n      S.sent="mail"; save();\n      window.location.href = "mailto:"+SEND_TO+"?subject="+encodeURIComponent("My workbook choices")+"&body="+encodeURIComponent(summary()+"\\n\\nSent from the workbook page.");\n      render(true); break;\n`,
+  `case "mail":\n      S.sent="mail"; save();\n      window.location.href = "mailto:"+SEND_TO+"?subject="+encodeURIComponent("My playbook choices")+"&body="+encodeURIComponent(summary()+"\\n\\nSent from the playbook page.");\n      render(true); break;\n`,
   "",
   "no mail button handler",
 )
@@ -80,6 +82,9 @@ patch(`data-act="tofinish">See everything and send</button>`, `data-act="tofinis
 patch(`data-act="tofinish">Send what I have</button>`, `data-act="tofinish">See everything so far</button>`, "section done: link")
 patch(`Your picks are saved on this device.`, `Your picks are saved.`, "welcome back")
 
+// The summary header names the instance (the route fills it in per token).
+patch(`out.push("PLAYBOOK CHOICES FROM AMY");`, `out.push("__WBC_SUMMARY_HEAD__");`, "summary header per instance")
+
 // The artifact search hint is for claude.ai, not a web page.
 html = html.replace(/<meta name="claude:search"[^>]*>\n?/, "")
 
@@ -93,6 +98,9 @@ patch(
 for (const w of ["mailto:", "SEND_TO", 'data-act="mail"']) {
   if (html.includes(w)) { console.error(`left over after patching: ${w}`); process.exit(1) }
 }
+// The reader-facing word is "playbook" (Amy, 12/15). Only the localStorage key keeps the old word.
+const stray = html.replace(/amy-workbook-choices-v1/g, "").match(/.{0,40}workbook.{0,40}/gi)
+if (stray) { console.error("\"workbook\" still in the page:\n" + stray.join("\n")); process.exit(1) }
 
 // ---- tokens ----
 

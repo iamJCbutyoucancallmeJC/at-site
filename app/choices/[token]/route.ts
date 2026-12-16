@@ -1,4 +1,4 @@
-// GET /choices/<token>: Amy's workbook choices page (vault: Craft a Life You Love Workbook).
+// GET /choices/<token>: Amy's playbook choices page (vault: Craft a Life You Love Playbook).
 //
 // Unlisted on purpose: not in the sitemap, not in robots.txt, not linked, not in /unlisted
 // (the page holds draft copy about her family). Served as the tested single-file page,
@@ -30,7 +30,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ token: 
   try {
     html = await pageHtml(inst)
   } catch (e) {
-    console.error("[workbook choices] page did not open", (e as Error).message)
+    console.error("[playbook choices] page did not open", (e as Error).message)
     return new Response("Not found", { status: 404, headers: { ...PRIVATE_HEADERS, "Content-Type": "text/plain; charset=utf-8" } })
   }
   return new Response(html, {

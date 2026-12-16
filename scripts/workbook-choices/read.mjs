@@ -1,4 +1,4 @@
-// Read the workbook choices without opening the page.
+// Read the playbook choices without opening the page.
 //
 //   node scripts/workbook-choices/read.mjs [amy|jc] [--json | --history | --version N] [--base URL] [--url]
 //

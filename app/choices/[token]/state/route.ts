@@ -1,4 +1,4 @@
-// /choices/<token>/state: the save and read path for the workbook choices page.
+// /choices/<token>/state: the save and read path for the playbook choices page.
 //
 //   PUT (or POST) { state, summary, clientT }   save one version (append-only; body capped)
 //   GET                                         newest save as JSON { instance, id, savedAt, clientT, state, summary }
@@ -38,7 +38,7 @@ export async function GET(req: Request, { params }: Ctx) {
     if (!row) return json({ instance: inst.label, state: null, clientT: 0 })
     return json({ instance: inst.label, ...row })
   } catch (e) {
-    console.error("[workbook choices] read failed", inst.label, (e as Error).message)
+    console.error("[playbook choices] read failed", inst.label, (e as Error).message)
     return json({ error: "read failed" }, 500)
   }
 }
@@ -65,7 +65,7 @@ async function save(req: Request, { params }: Ctx) {
     const id = await saveChoices(inst, state!, summary, clientT, bytes)
     return json({ ok: true, id })
   } catch (e) {
-    console.error("[workbook choices] save failed", inst.label, (e as Error).message)
+    console.error("[playbook choices] save failed", inst.label, (e as Error).message)
     return json({ error: "save failed" }, 500)
   }
 }

@@ -1,4 +1,5 @@
-// Amy's workbook choices page (/choices/<token>), server side. Server-only.
+// Amy's playbook choices page (/choices/<token>), server side. Server-only.
+// (Named workbook until 12/15; identifiers keep the old word so her link and state hold.)
 //
 // The page is sealed in content/workbook-choices/sealed.json (this repo is public; the
 // page holds draft copy). Each instance (jc = JC's test run, amy = Amy's) has a URL token;
@@ -42,6 +43,12 @@ async function open(key: Uint8Array<ArrayBuffer>, box: Box): Promise<Uint8Array<
   return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(box.iv) }, k, b64(box.ct)))
 }
 
+// The first line of the plain-text summary, per instance.
+const SUMMARY_HEAD: Record<string, string> = {
+  amy: "PLAYBOOK CHOICES FROM AMY",
+  jc: "PLAYBOOK CHOICES: JC'S TEST RUN (NOT AMY'S)",
+}
+
 const pageCache = new Map<string, string>()
 /** The page HTML, unsealed with the instance's token. */
 export async function pageHtml(inst: Instance): Promise<string> {
@@ -50,6 +57,7 @@ export async function pageHtml(inst: Instance): Promise<string> {
   const rec = SEALED.instances.find((i) => i.label === inst.label)!
   const contentKey = await open(await sha(`wbc-wrap:${inst.token}`), rec.key)
   const html = gunzipSync(await open(contentKey, SEALED.page)).toString("utf8")
+    .replace("__WBC_SUMMARY_HEAD__", SUMMARY_HEAD[inst.label] ?? `PLAYBOOK CHOICES (${inst.label.toUpperCase()})`)
   pageCache.set(inst.label, html)
   return html
 }
@@ -86,7 +94,7 @@ export async function saveChoices(inst: Instance, state: object, summary: string
   const rows = (await sql`insert into workbook_choices (instance, state, summary, client_t, bytes)
     values (${inst.label}, ${JSON.stringify(state)}::jsonb, ${summary}, ${clientT}, ${bytes}) returning id`) as { id: string }[]
   const id = Number(rows[0].id)
-  if (id % 25 === 0) await prune(inst.label).catch((e) => console.error("[workbook choices] prune failed", (e as Error).message))
+  if (id % 25 === 0) await prune(inst.label).catch((e) => console.error("[playbook choices] prune failed", (e as Error).message))
   return id
 }
 
