@@ -1,6 +1,7 @@
 // /classes/[slug] : the class home. Locked view without a valid class cookie;
 // with one, the day list (open days link, future days show their unlock date).
 
+import { Fragment } from "react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import PageEngagementTracker from "@/components/page-engagement-tracker"
@@ -111,8 +112,17 @@ export default async function ClassHome({
           const open = isDayOpenOn(c, n, today)
           const d = days.find((x) => x.day === n)
           const label = d?.title ?? `${unit} ${n}`
+          // A library class with modules (Fresh Takes) gets a heading where the module changes.
+          const prevModule = days.find((x) => x.day === n - 1)?.module
+          const heading = d?.module && d.module !== prevModule ? d.module : null
           return (
-            <li key={n} className="py-4 flex items-baseline gap-4">
+            <Fragment key={n}>
+            {heading ? (
+              <li className="pt-10 pb-3 text-[12px] uppercase tracking-[0.2em] font-semibold" style={{ color: "var(--color-orange-ink)" }}>
+                {heading}
+              </li>
+            ) : null}
+            <li className="py-4 flex items-baseline gap-4">
               <span className={`${library ? "w-20" : "w-14"} shrink-0 text-[12px] uppercase tracking-[0.12em] font-semibold`} style={{ color: open ? "var(--color-orange)" : "var(--color-ink-soft)" }}>
                 {unit} {n}
               </span>
@@ -133,6 +143,7 @@ export default async function ClassHome({
                 </span>
               )}
             </li>
+            </Fragment>
           )
         })}
       </ol>

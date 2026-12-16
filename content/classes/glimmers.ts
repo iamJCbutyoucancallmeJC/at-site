@@ -31,10 +31,18 @@ export type Prompt = {
   quoteBack?: string // key of an earlier log line to show in orange above the field
 }
 
+// Text in a library lesson may carry inline links as [label](https://...), so a
+// link can sit mid-sentence where the author put it (the library branch of app/classes/[slug]/day/[n]/page.tsx).
 export type LessonListItem = string | { text: string; links: { label: string; href: string }[] }
 export type LessonBlock =
   | { p: string; small?: boolean }
   | { list: LessonListItem[]; label?: string; ordered?: boolean }
+  // A small-caps subhead inside a lesson ("Basic supplies", "Sketch").
+  | { h: string }
+  // A set-off passage (Fresh Takes lesson 5's permission slip).
+  | { quote: string }
+  // A photo or sketch from /public (photos are not secret, as with Glimmers).
+  | { img: string; alt: string }
 
 export type ClassVideo = { id: string; cues?: Cue[] }
 export type ClassDemo = { id: string; caption: string }
@@ -43,6 +51,9 @@ export type ClassPhoto = { src: string; alt: string }
 export type ClassDay = {
   day: number
   title: string
+  // A library class's module heading ("Module 1: Introduction to Traveler's
+  // Notebooks"). The class home starts a new group where it changes.
+  module?: string
   // The day's steps, rendered beside the circle video (if any) or on their own.
   // A library lesson (lib/classes isLibrary) has none: it is watched, not logged.
   prompt?: Prompt

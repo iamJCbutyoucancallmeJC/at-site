@@ -27,6 +27,21 @@ const link = { color: "var(--color-orange-ink)" }
 const LOG_LABEL = "Your page, in a line"
 const LOG_PLACEHOLDER = "What went on the page? (optional)"
 
+// A library lesson's text keeps its links where the author put them, written
+// [label](https://...). Anything else is plain text.
+function inline(text: string) {
+  const parts = text.split(/(\[[^\]]+\]\(https?:\/\/[^)\s]+\))/g)
+  return parts.map((part, i) => {
+    const m = part.match(/^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/)
+    if (!m) return part
+    return (
+      <a key={i} href={m[2]} target="_blank" rel="noopener sponsored" className="underline underline-offset-2" style={link}>
+        {m[1]}
+      </a>
+    )
+  })
+}
+
 export default async function ClassDayPage({ params }: { params: Promise<{ slug: string; n: string }> }) {
   const { slug, n: nRaw } = await params
   const c = getClass(slug)
@@ -55,6 +70,11 @@ export default async function ClassDayPage({ params }: { params: Promise<{ slug:
         <p className="text-[12px] uppercase tracking-[0.2em] font-semibold mb-4" style={link}>
           Lesson {n} of {c.days}
         </p>
+        {lesson.module ? (
+          <p className="text-[14px] mb-2" style={{ color: "var(--color-ink-soft)" }}>
+            {lesson.module}
+          </p>
+        ) : null}
         <h1 className="text-[28px] md:text-[36px] font-bold leading-tight mb-10" style={{ color: "var(--color-ink)" }}>
           {lesson.title}
         </h1>
@@ -86,8 +106,23 @@ export default async function ClassDayPage({ params }: { params: Promise<{ slug:
                 className={b.small ? "mt-5 text-[14px] italic leading-relaxed" : "mt-5 text-[17px] leading-relaxed"}
                 style={{ color: b.small ? "var(--color-ink-soft)" : "var(--color-ink)" }}
               >
-                {b.p}
+                {inline(b.p)}
               </p>
+            ) : "h" in b ? (
+              <p key={i} className="text-[12px] uppercase tracking-[0.2em] font-semibold mt-10 mb-1" style={link}>
+                {b.h}
+              </p>
+            ) : "quote" in b ? (
+              <blockquote
+                key={i}
+                className="mt-6 pl-5 border-l-4 text-[17px] italic leading-relaxed"
+                style={{ borderColor: "var(--color-orange)", color: "var(--color-ink)" }}
+              >
+                {inline(b.quote)}
+              </blockquote>
+            ) : "img" in b ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={i} src={b.img} alt={b.alt} loading="lazy" className="mt-6 w-full h-auto rounded-sm" />
             ) : (
               <section key={i} className="mt-6">
                 {b.label ? (
@@ -101,7 +136,7 @@ export default async function ClassDayPage({ params }: { params: Promise<{ slug:
                     const links = typeof it === "string" ? [] : it.links
                     return (
                       <li key={text} className="text-[16px] leading-relaxed" style={{ color: "var(--color-ink)" }}>
-                        {text}
+                        {inline(text)}
                         {links.map((l) => (
                           <span key={l.href}>
                             {" "}

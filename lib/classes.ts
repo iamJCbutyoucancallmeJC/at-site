@@ -110,6 +110,21 @@ export const CLASSES: ClassDef[] = [
     format: "library",
     tagline: "Seven lessons, about an hour of video, and the workbook. Every lesson is open; go at your own pace.",
   },
+  {
+    // Kajabi's "Fresh Takes on Traveler's Notebooks" (course 521251, 375 members on
+    // 10/27; it promised lifetime access), rebuilt from the 10/27 archive for past
+    // students (t2496). Not for sale: no product, no sales page. Access is a link
+    // minted per student (scripts/class-mint-link.mjs fresh-takes --csv ...), sent
+    // with the move email (t2492). The SKU prefix is reserved in case Amy sells it.
+    slug: "fresh-takes",
+    title: "Fresh Takes on Traveler's Notebooks",
+    productIds: [],
+    skuPrefix: "CLASS-FRESH-TAKES",
+    startDate: "2020-01-01", // unused for a library; every lesson is open
+    days: 21,
+    format: "library",
+    tagline: "Twenty-one lessons in three modules, three hours of video, the sketches and seven printables. Every lesson is open; go at your own pace.",
+  },
 ]
 
 export function isLibrary(c: ClassDef): boolean {
