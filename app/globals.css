@@ -401,6 +401,135 @@ input:focus-visible + .option-chip {
   margin: 2rem 0;
 }
 
+/* ── Designed post blocks (2026-12-15, t2469) ──
+   Opt-in classes for a hand-built post that should read like one of Amy's own
+   pages: the Shop My Faves spotlight (Amy's photos and words on a warm ground),
+   the class pages' eyebrow and pill button, the Happy Mail quote cards. No
+   migrated post carries these classes, so nothing else on the blog changes.
+   First used by /blog/a-year-of-crafting-joy.
+   - .post-book: the product up top on a paper card, a pair of images (the cover
+     and a page from inside, same height) over the words and the button. On a
+     desktop it widens past the 42rem reading column, like a page hero.
+   - .post-pullquote: a quote card on paper with a big tangerine quote mark.
+   - .post-closer / .post-fineprint: the closing line, and the small print.
+   - .post-designed: the wrapper such a post's body sits in. It sets the space
+     between paragraphs, which the plain body rules lose (`.blog-body p` zeroes the
+     margin `> * + *` gives). Kept first so the blocks below override it. */
+.blog-body .post-designed > * + * {
+  margin-top: 1.25rem;
+}
+.blog-body .post-designed > .post-book + * {
+  margin-top: 2.5rem;
+}
+.blog-body .post-book {
+  padding: 1.5rem 1.25rem 2rem;
+  border-radius: 1rem;
+  background: var(--color-paper);
+}
+@media (min-width: 48rem) {
+  .blog-body .post-book { padding: 2.75rem; }
+}
+@media (min-width: 64rem) {
+  .blog-body .post-book {
+    margin-left: -7rem;
+    margin-right: -7rem;
+    padding: 3rem 3.5rem;
+  }
+}
+/* The pair: the cover and a page from inside, side by side at the same height.
+   Flex ratios follow the images' shapes (2:3 cover, 1:1 page), so the heights match
+   at every width. */
+.blog-body .post-book__pair {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  max-width: 40rem;
+  margin: 0 auto;
+}
+@media (min-width: 48rem) {
+  .blog-body .post-book__pair { gap: 1.25rem; }
+}
+.blog-body .post-book__cover { display: block; flex: 2 1 0; min-width: 0; }
+.blog-body .post-book__page { flex: 3 1 0; min-width: 0; margin: 0; }
+.blog-body .post-book__cover img,
+.blog-body .post-book__page img {
+  width: 100%;
+  margin: 0;
+  /* Objects, not photos: near-square corners and a shadow that lifts them off the paper. */
+  border-radius: 0.25rem;
+  box-shadow: 0 2px 4px rgba(31, 26, 23, 0.08), 0 24px 40px -18px rgba(31, 26, 23, 0.5);
+}
+.blog-body .post-book__cover img { transition: transform 150ms ease; }
+.blog-body .post-book__cover:hover img { transform: translateY(-3px); }
+.blog-body .post-book__text {
+  max-width: 40rem;
+  margin: 2rem auto 0;
+}
+.blog-body .post-book__text > * + * { margin-top: 1rem; }
+.blog-body .post-book__eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-orange-ink);
+}
+.blog-body .post-book__lead {
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+.blog-body .post-book a.blog-button { margin: 1.75rem auto 0; }
+@media (min-width: 48rem) {
+  .blog-body .post-book a.blog-button { margin: 1.75rem 0 0; }
+}
+.blog-body blockquote.post-pullquote {
+  position: relative;
+  margin: 1.25rem 0 0;
+  padding: 2.75rem 1.5rem 1.75rem;
+  border-left: 0;
+  border-radius: 1rem;
+  background: var(--color-paper);
+  font-style: normal;
+  font-size: 1.1875rem;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+}
+.blog-body blockquote.post-pullquote::before {
+  content: "\201C";
+  position: absolute;
+  top: 0.4rem;
+  left: 1.25rem;
+  font-size: 4rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-orange);
+}
+@media (min-width: 48rem) {
+  .blog-body blockquote.post-pullquote {
+    padding: 3rem 2.5rem 2.25rem;
+    font-size: 1.3125rem;
+  }
+  .blog-body blockquote.post-pullquote::before { left: 2.25rem; }
+}
+.blog-body .post-closer {
+  margin-top: 3rem;
+  text-align: center;
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+}
+@media (min-width: 48rem) {
+  .blog-body .post-closer { font-size: 2rem; }
+}
+.blog-body .post-fineprint {
+  text-align: center;
+  font-size: 13px;
+  color: var(--color-ink-soft);
+}
+
 /* /changelog (t1356, 2026-09-05): the network's design-changelog pattern in Amy's
    palette. Component + CSS are vendored copies under components/changelog/ (source:
    the vault's changelog-shared); only the tokens below are this site's. Unlisted
