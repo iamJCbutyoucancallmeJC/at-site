@@ -2,7 +2,7 @@
 
 // Events waitlist form (feature f001).
 // Mirrors components/newsletter-form.tsx but:
-//   - POSTs to /api/waitlist (separate Kajabi form + tags) instead of /api/newsletter
+//   - POSTs to /api/waitlist (its own Klaviyo list + properties) instead of /api/newsletter
 //   - adds an optional first-name field
 //   - fires the `waitlist_signup` analytics event
 //   - shows a confirmation tuned for the "tell me where Amy will be" ask
