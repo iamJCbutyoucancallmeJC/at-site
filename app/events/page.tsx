@@ -9,7 +9,7 @@
 // with the /events/[slug] detail pages). The event-page business rule and its
 // evolution are documented there.
 //
-// Capture: WaitlistForm -> POST /api/waitlist -> Kajabi opt-in form.
+// Capture: WaitlistForm -> POST /api/waitlist -> Klaviyo list.
 // Copy is a JC starting point for Amy's voice pass.
 
 import Image from "next/image"

@@ -8,7 +8,7 @@
 // the next one, timed to the Hobonichi YouTube feature (Jun 4) and Amy's Japan
 // vlog. Operated with Crafty Destinations (craftydestinations.com).
 //
-// Capture: WaitlistForm -> POST /api/waitlist (Kajabi-bridged).
+// Capture: WaitlistForm -> POST /api/waitlist (Klaviyo).
 // Imagery: public/images/japan/ (placeholders from the legacy SQS Tokyo
 // Workshops post until Amy supplies real March 2026 photos; see that README).
 // No build-time fs checks (they caused a deploy-only hydration crash) — photos
