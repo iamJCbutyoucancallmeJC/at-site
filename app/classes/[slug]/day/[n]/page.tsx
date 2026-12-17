@@ -150,6 +150,17 @@ export default async function ClassDayPage({ params }: { params: Promise<{ slug:
             ) : "img" in b ? (
               // Opens bigger on a tap (finding A1, 12/17).
               <ZoomImage key={i} src={b.img} alt={b.alt} />
+            ) : "youtube" in b ? (
+              <div key={i} className="mt-6 w-full aspect-video overflow-hidden rounded-sm" style={{ background: "var(--color-gray-light)" }}>
+                <iframe
+                  src={`https://www.youtube-nocookie.com/embed/${b.youtube}?rel=0`}
+                  title={b.title}
+                  loading="lazy"
+                  allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                  allowFullScreen
+                  className="w-full h-full block border-0"
+                />
+              </div>
             ) : (
               <section key={i} className="mt-6">
                 {b.label ? (
@@ -413,7 +424,7 @@ function LessonNav({ slug, classTitle, n, days }: { slug: string; classTitle: st
       )}
       <div className="grid gap-3 sm:grid-cols-2">
         {prev ? (
-          <Link href={`/classes/${slug}/day/${n - 1}`} className={card} style={ring}>
+          <Link href={`/classes/${slug}/day/${n - 1}`} className={`${card}${next ? "" : " sm:col-span-2"}`} style={ring}>
             <span className="block text-[12px] uppercase tracking-[0.16em] font-semibold mb-1" style={link}>
               Previous: lesson {n - 1}
             </span>

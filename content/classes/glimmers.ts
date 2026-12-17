@@ -43,6 +43,8 @@ export type LessonBlock =
   | { quote: string }
   // A photo or sketch from /public (photos are not secret, as with Glimmers).
   | { img: string; alt: string }
+  // Someone else's public YouTube video, played in the lesson (BYY lesson 14's interview).
+  | { youtube: string; title: string }
 
 export type ClassVideo = { id: string; cues?: Cue[] }
 // mp4: the size of the MP4 fallback that browsers without MSE (iPhone Safari) play,
