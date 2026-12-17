@@ -144,9 +144,9 @@ export const CLASSES: ClassDef[] = [
     productIds: [],
     skuPrefix: "CLASS-FRESH-TAKES",
     startDate: "2020-01-01", // unused for a library; every lesson is open
-    days: 21,
+    days: 20,
     format: "library",
-    tagline: "Twenty-one lessons in three modules, three hours of video, the sketches and seven printables. Every lesson is open; go at your own pace.",
+    tagline: "Twenty lessons in three modules, three hours of video, the sketches and seven printables. Every lesson is open; go at your own pace.",
     photo: { src: "/classes/fresh-takes/l11-04.jpg", alt: "A traveler's notebook spread with a camera, tickets and colorful paper", position: "50% 50%" },
   },
   {

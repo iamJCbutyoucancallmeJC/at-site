@@ -74,7 +74,13 @@ export default async function ClassDayPage({ params }: { params: Promise<{ slug:
   if (isLibrary(c)) {
     const lesson = getClassDay(slug, n)
     if (!lesson) notFound()
-    const files = (lesson.files ?? []).map((f) => ({ ...f, size: fileSize(slug, f.name) }))
+    // The button carries the words; the "(PDF, 14 pages)" moves under it beside the
+    // size, so a long label doesn't wrap to an orphan word on a phone (12/17 sweep).
+    const files = (lesson.files ?? []).map((f) => {
+      const m = f.label.match(/^(.*?)\s*\(([^)]*)\)\s*$/)
+      const detail = [m?.[2], fileSize(slug, f.name)].filter(Boolean).join(", ")
+      return { ...f, button: m ? m[1] : f.label, detail }
+    })
     const videos = await Promise.all(
       (lesson.demo ? [lesson.demo].flat() : []).map(async (d) => ({ ...d, src: await playbackSource(d.id, undefined, d.mp4) })),
     )
@@ -83,7 +89,7 @@ export default async function ClassDayPage({ params }: { params: Promise<{ slug:
         <PageEngagementTracker page={`class-${slug}-lesson-${n}`} />
         <p className="text-[14px] mb-8">
           <Link href={`/classes/${slug}`} className="underline underline-offset-2" style={{ color: "var(--color-ink-soft)" }}>
-            {c.title}: all lessons
+            All lessons in {c.title}
           </Link>
         </p>
         <p className="text-[12px] uppercase tracking-[0.2em] font-semibold mb-4" style={link}>
@@ -200,11 +206,11 @@ export default async function ClassDayPage({ params }: { params: Promise<{ slug:
                 {files.map((f) => (
                   <li key={f.name} className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4">
                     <a href={`/classes/${slug}/files/${encodeURIComponent(f.name)}`} className="cta-teal cta--compact w-full sm:w-auto">
-                      {f.label}
+                      {f.button}
                     </a>
-                    {f.size ? (
+                    {f.detail ? (
                       <span className="text-[13px] text-center sm:text-left" style={{ color: "var(--color-ink-soft)" }}>
-                        {f.size}
+                        {f.detail}
                       </span>
                     ) : null}
                   </li>
