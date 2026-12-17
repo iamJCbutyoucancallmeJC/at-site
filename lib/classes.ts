@@ -45,7 +45,9 @@ export type ClassDef = {
   openVideo?: string
   // A real photo of the class's own work, on the page someone without a class link
   // sees (components/class/class-locked.tsx). Shown 4:3; position is the CSS
-  // object-position that keeps the subject in frame.
+  // object-position that keeps the subject in frame. Every class, present and
+  // future, gets that page (JC 12/17); give a new class its own photo here, or it
+  // shows the default photo of Amy.
   photo?: { src: string; alt: string; position?: string }
   // The public sales page for the class (app/<path>/page.tsx reads this row).
   // A library class carried over for past students has none: no page, no checkout.

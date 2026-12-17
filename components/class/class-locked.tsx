@@ -20,6 +20,11 @@ const RAYS = ["#F5C187", "#86DE64", "#9DE8EB", "#4699DF", "#BC66C3", "#F0BAD2", 
 const SUN = "#F8E44D"
 const RAY_DEG = 7
 
+// Every class gets the full page, including ones added later without a photo of
+// their own (JC 12/17: "this should be the behavior for all classes moving
+// forward"): Amy on her quilt-print sofa, the /about hero, stands in.
+const DEFAULT_PHOTO = { src: "/images/about/amy-hero.webp", alt: "Amy Tangerine in her studio, on a sofa covered in a bright quilt print", position: "50% 32%" }
+
 // Rays fanning up from the middle of the bottom edge, like the mural.
 const raysBackground = `repeating-conic-gradient(from -90deg at 50% 100%, ${RAYS.map(
   (c, i) => `${c} ${i * RAY_DEG}deg ${(i + 1) * RAY_DEG}deg`,
@@ -27,6 +32,7 @@ const raysBackground = `repeating-conic-gradient(from -90deg at 50% 100%, ${RAYS
 
 export default function ClassLocked({ c, failed }: { c: ClassDef; failed: boolean }) {
   const library = isLibrary(c)
+  const photo = c.photo ?? DEFAULT_PHOTO
   const onSale = !!c.sales && salesPageVisible(c)
   const mailto =
     "mailto:help@amytangerine.com" +
@@ -102,21 +108,19 @@ export default function ClassLocked({ c, failed }: { c: ClassDef; failed: boolea
             ) : null}
           </div>
 
-          {c.photo ? (
-            <div className="order-1 md:order-2">
-              <div className="relative aspect-[4/3] rounded-2xl overflow-hidden">
-                <Image
-                  src={c.photo.src}
-                  alt={c.photo.alt}
-                  fill
-                  className="object-cover"
-                  style={{ objectPosition: c.photo.position ?? "50% 50%" }}
-                  sizes="(min-width: 768px) 440px, 92vw"
-                  priority
-                />
-              </div>
+          <div className="order-1 md:order-2">
+            <div className="relative aspect-[4/3] rounded-2xl overflow-hidden">
+              <Image
+                src={photo.src}
+                alt={photo.alt}
+                fill
+                className="object-cover"
+                style={{ objectPosition: photo.position ?? "50% 50%" }}
+                sizes="(min-width: 768px) 440px, 92vw"
+                priority
+              />
             </div>
-          ) : null}
+          </div>
         </div>
       </div>
     </section>
