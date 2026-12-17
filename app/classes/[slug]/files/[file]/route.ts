@@ -13,7 +13,7 @@ import path from "node:path"
 import { getClass, isDayOpenOn } from "@/lib/classes"
 import { viewerDate } from "@/lib/class-viewer"
 import { getClassClaim } from "@/lib/class-session"
-import { getClassDays } from "@/lib/class-content"
+import { getClassDays, downloadName } from "@/lib/class-content"
 
 export const dynamic = "force-dynamic"
 export const runtime = "nodejs"
@@ -23,6 +23,12 @@ const TYPES: Record<string, string> = {
   ".png": "image/png",
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
+}
+
+// ASCII fallback plus the UTF-8 form, so an apostrophe or accent survives.
+function disposition(saveAs: string): string {
+  const ascii = saveAs.normalize("NFKD").replace(/[^\x20-\x7e]/g, "").replace(/"/g, "")
+  return `inline; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(saveAs)}`
 }
 
 export async function GET(_req: Request, ctx: { params: Promise<{ slug: string; file: string }> }) {
@@ -35,7 +41,8 @@ export async function GET(_req: Request, ctx: { params: Promise<{ slug: string; 
   // Allow-list: the file must be named by an OPEN day of this class.
   const name = decodeURIComponent(file)
   const owner = getClassDays(slug).find((d) => d.files?.some((f) => f.name === name))
-  if (!owner) return new NextResponse("Not found", { status: 404 })
+  const entry = owner?.files?.find((f) => f.name === name)
+  if (!owner || !entry) return new NextResponse("Not found", { status: 404 })
   if (!isDayOpenOn(c, owner.day, await viewerDate())) return new NextResponse("Not yet", { status: 403 })
 
   const ext = path.extname(name).toLowerCase()
@@ -53,7 +60,8 @@ export async function GET(_req: Request, ctx: { params: Promise<{ slug: string; 
     status: 200,
     headers: {
       "Content-Type": type,
-      "Content-Disposition": `inline; filename="${path.basename(name)}"`,
+      // Saved under the button's words, not the file on disk (finding A4, 12/17).
+      "Content-Disposition": disposition(downloadName(c.title, entry)),
       "Cache-Control": "private, no-store",
     },
   })
