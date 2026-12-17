@@ -43,6 +43,21 @@ export type ClassDef = {
   // The public "the class is open" video (script 1), on the sales page. Same Bunny
   // library, signed server-side like the class clips; nothing goes to YouTube.
   openVideo?: string
+  // A FREE class given for a newsletter signup (t2499: the Creative Handbook and
+  // the Lift Your Creative Spirits guide, moved off Kajabi). Its public page at
+  // `path` and its locked view show one email field (components/class/free-class-signup);
+  // POST /api/free-class subscribes the address to Amy's Klaviyo newsletter list
+  // with signup_source = `source`, mints the class link keyed to the address, and
+  // the browser follows it. The same address always gets the same link, so a
+  // returning reader just signs up again. No product, no order.
+  free?: {
+    path: string // the public page, e.g. "/free-guide"
+    source: string // Klaviyo signup_source
+    kicker: string // small line above the title on the public page
+    pitch: string[] // paragraphs on the public page, Amy's words
+    cover: string // /public image of the cover
+    button: string
+  }
   // The public sales page for the class (app/<path>/page.tsx reads this row).
   // A library class carried over for past students has none: no page, no checkout.
   sales?: {
@@ -124,6 +139,53 @@ export const CLASSES: ClassDef[] = [
     days: 21,
     format: "library",
     tagline: "Twenty-one lessons in three modules, three hours of video, the sketches and seven printables. Every lesson is open; go at your own pace.",
+  },
+  {
+    // Kajabi's free "The Creative Handbook" (product 3365, 4,431 members on 10/27),
+    // rebuilt from the 10/27 archive (t2499). Free for a newsletter signup at
+    // /creative-handbook; Kajabi's members get no separate link (nothing paid to carry).
+    slug: "creative-handbook",
+    title: "The Creative Handbook",
+    productIds: [],
+    skuPrefix: "CLASS-CREATIVE-HANDBOOK",
+    startDate: "2015-01-01", // unused for a library; every lesson is open
+    days: 6,
+    format: "library",
+    tagline: "Amy and Jamie Waters' five practices to squeeze more out of your creative life: the workbook, five short videos and a page to print for each practice. Every lesson is open; go at your own pace.",
+    free: {
+      path: "/creative-handbook",
+      source: "free-creative-handbook",
+      kicker: "A free class",
+      pitch: [
+        "Celebrated designers and entrepreneurs Amy Tan and Jamie Waters share the Five Daily Practices that will help unlock your innate creative talent and help you kickstart your next project.",
+        "If you struggle with creative blocks, motivation, or confidence this is a must read ebook and class.",
+      ],
+      cover: "/classes/creative-handbook-cover.jpg",
+      button: "Get the handbook",
+    },
+  },
+  {
+    // Amy's free guide from the Kajabi opt-in page /free-guide (form 350934), the one
+    // Linktree and the YouTube About page link (t2499). One lesson: the 8-page PDF.
+    slug: "lift-your-creative-spirits",
+    title: "Lift Your Creative Spirits",
+    productIds: [],
+    skuPrefix: "CLASS-LIFT-YOUR-CREATIVE-SPIRITS",
+    startDate: "2020-01-01", // unused for a library
+    days: 1,
+    format: "library",
+    tagline: "5 bold acts of creativity you can do right now.",
+    free: {
+      path: "/free-guide",
+      source: "free-guide",
+      kicker: "A free guide",
+      pitch: [
+        "Need a boost of creativity? Are you feeling unengaged and uninspired creatively?",
+        "The Lift Your Creative Spirits guide is full of actionable steps, journaling and creative prompts and printables to help get your creative juices flowing again.",
+      ],
+      cover: "/classes/lift-your-creative-spirits-cover.jpg",
+      button: "Get the guide",
+    },
   },
 ]
 

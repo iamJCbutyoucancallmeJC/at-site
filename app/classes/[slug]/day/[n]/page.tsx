@@ -68,7 +68,7 @@ export default async function ClassDayPage({ params }: { params: Promise<{ slug:
           </Link>
         </p>
         <p className="text-[12px] uppercase tracking-[0.2em] font-semibold mb-4" style={link}>
-          Lesson {n} of {c.days}
+          {c.days > 1 ? `Lesson ${n} of ${c.days}` : c.free?.kicker ?? "Lesson 1"}
         </p>
         {lesson.module ? (
           <p className="text-[14px] mb-2" style={{ color: "var(--color-ink-soft)" }}>
