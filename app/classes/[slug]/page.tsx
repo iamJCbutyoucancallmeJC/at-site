@@ -3,8 +3,9 @@
 
 import { Fragment } from "react"
 import Link from "next/link"
-import { notFound } from "next/navigation"
+import { notFound, redirect } from "next/navigation"
 import PageEngagementTracker from "@/components/page-engagement-tracker"
+import FreeClassLanding from "@/components/class/free-class-landing"
 import { getClass, isDayOpenOn, unlockDate, formatUnlockDate, isLibrary, unitLabel } from "@/lib/classes"
 import { viewerDate } from "@/lib/class-viewer"
 import { getClassClaim } from "@/lib/class-session"
@@ -39,6 +40,21 @@ export default async function ClassHome({
   const library = isLibrary(c)
   const unit = unitLabel(c)
 
+  // A free class (t2499) has no email to look for: the locked view is the signup.
+  if (!claim && c.free) {
+    return (
+      <main className="max-w-4xl mx-auto px-6 md:px-10 pt-12 md:pt-16 pb-24">
+        <PageEngagementTracker page={`class-${slug}-locked`} />
+        {sp.locked ? (
+          <p className="text-[14px] mb-8 text-center" style={{ color: "var(--color-ink-soft)" }}>
+            That link didn&apos;t work. Enter your email below and you&apos;re back in.
+          </p>
+        ) : null}
+        <FreeClassLanding c={c} />
+      </main>
+    )
+  }
+
   if (!claim) {
     return (
       <main className="max-w-xl mx-auto px-6 pt-16 pb-24 text-center">
@@ -64,6 +80,9 @@ export default async function ClassHome({
       </main>
     )
   }
+
+  // A one-lesson library (the Lift Your Creative Spirits guide) skips its list.
+  if (library && c.days === 1) redirect(`/classes/${slug}/day/1`)
 
   const days = getClassDays(slug)
   const now = new Date()
@@ -174,7 +193,7 @@ export default async function ClassHome({
       ) : null}
 
       <p className="mt-12 text-[13px] leading-relaxed" style={{ color: "var(--color-ink-soft)" }}>
-        {library ? null : <>Order #{claim.orderRef}. </>}Questions or a lost link:{" "}
+        {library ? null : <>Order #{claim.orderRef}. </>}{c.free ? <>Lost your way back? Sign up again at <Link href={c.free.path} className="underline underline-offset-2" style={{ color: "var(--color-orange-ink)" }}>amytangerine.com{c.free.path}</Link> with the same email. </> : null}Questions or a lost link:{" "}
         <a href="mailto:help@amytangerine.com" className="underline underline-offset-2" style={{ color: "var(--color-orange-ink)" }}>
           help@amytangerine.com
         </a>

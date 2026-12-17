@@ -74,7 +74,8 @@ function ColumnLink({ link, group }: { link: FooterLink; group: string }) {
 // page is one too many).
 // Keep in sync with every page that renders WaitlistForm, NewsletterForm or KeepUpCard
 // itself (JC 9/23: event detail pages were showing both).
-const OWN_FORM_EXACT = ["/", "/join", "/creativity", "/events", "/japan"]
+// The free guide (t2499): its public page and its locked class home are the signup.
+const OWN_FORM_EXACT = ["/", "/join", "/creativity", "/events", "/japan", "/free-guide", "/classes/lift-your-creative-spirits"]
 const OWN_FORM_PREFIXES = ["/v/", "/events/", "/blog/", "/class/"]
 function hasOwnCaptureForm(pathname: string | null): boolean {
   if (!pathname) return false

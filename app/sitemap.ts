@@ -33,6 +33,7 @@ const STATIC_PATHS = [
   "/changelog",
   "/join",
   "/creativity",
+  "/free-guide",
 ]
 
 const REDIRECTING_PRODUCT_HANDLES = new Set(["happy-mail", "happy-mail-international"])
