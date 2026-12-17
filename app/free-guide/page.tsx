@@ -15,6 +15,17 @@ export const metadata: Metadata = {
   title: "Lift Your Creative Spirits, a free guide | Amy Tangerine",
   description:
     "Amy's free guide: 5 bold acts of creativity you can do right now, with journaling and creative prompts and printables. Free when you join her newsletter.",
+  alternates: { canonical: "/free-guide" },
+  // Linktree and every share preview read og:title; without this block the link
+  // titled itself "Amy Tangerine" from the site default (12/17).
+  openGraph: {
+    title: "Lift Your Creative Spirits, a free guide from Amy Tangerine",
+    description: "5 bold acts of creativity you can do right now, with journaling and creative prompts and printables.",
+    url: "/free-guide",
+    siteName: "Amy Tangerine",
+    type: "website",
+    images: [{ url: "/classes/lift-your-creative-spirits-cover.jpg", width: 700, height: 906, alt: "Cover of Amy Tangerine's Lift Your Creative Spirits guide" }],
+  },
 }
 
 export default function FreeGuidePage() {
