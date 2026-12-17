@@ -1,5 +1,5 @@
 // The public face of a free class (t2499): cover, Amy's pitch, one email field.
-// Rendered at the class's public page (/free-guide, /creative-handbook) and as
+// Rendered at the class's public page (/free-guide) and as
 // the locked view of /classes/<slug> for a free class, so an old or shared class
 // link without the cookie still lands on a way in.
 

@@ -1,7 +1,7 @@
 // POST /api/free-class  { slug, email }  ->  { url }
 //
-// The signup that opens a FREE class (lib/classes `free`, t2499): the Creative
-// Handbook and the Lift Your Creative Spirits guide, moved off Kajabi.
+// The signup that opens a FREE class (lib/classes `free`, t2499): the Lift Your
+// Creative Spirits guide, moved off Kajabi.
 //   1. Subscribes the address to Amy's Klaviyo newsletter list (same call as every
 //      other capture form, lib/klaviyo-subscribe), signup_source = the class's
 //      source, plus a free_<slug> property with the date so the freebie reads in
