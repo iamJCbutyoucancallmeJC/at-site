@@ -95,6 +95,18 @@ export default async function ClassHome({
         {c.tagline}
       </p>
 
+      {library && c.photo ? (
+        // A library class opens on its own work, not a bare list (JC 12/17: "inspired and
+        // engaged by the notion of Amy"). The same photo as the no-link page.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={c.photo.src}
+          alt={c.photo.alt}
+          className="w-full aspect-[4/3] object-cover rounded-sm mb-12"
+          style={{ objectPosition: c.photo.position ?? "50% 50%" }}
+        />
+      ) : null}
+
       {welcome ? (
         <section className="mb-14">
           {/* The welcome master is landscape with Amy left of centre; 38% keeps her in the circle. */}

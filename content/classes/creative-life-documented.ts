@@ -44,7 +44,7 @@ export const CREATIVE_LIFE_DOCUMENTED_LESSONS: ClassDay[] = [
   {
     day: 1,
     title: "Inspiration as verb",
-    demo: { id: "14adedd3-bf46-41da-9816-61848796f2f4", caption: "Inspiration as verb. 3 minutes." },
+    demo: { id: "14adedd3-bf46-41da-9816-61848796f2f4", poster: "/classes/creative-life-documented/poster-l01.jpg", caption: "Inspiration as verb. 3 minutes." },
     body: [],
     sections: [
       { p: "Welcome to Unit 1 of the Creative Life Documented!" },
@@ -61,7 +61,7 @@ export const CREATIVE_LIFE_DOCUMENTED_LESSONS: ClassDay[] = [
   {
     day: 2,
     title: "Time is on your side",
-    demo: { id: "2dc97ca7-3448-400a-a4f9-1b22dfd3d569", caption: "Time is on your side. 4 minutes." },
+    demo: { id: "2dc97ca7-3448-400a-a4f9-1b22dfd3d569", poster: "/classes/creative-life-documented/poster-l02.jpg", caption: "Time is on your side. 4 minutes." },
     body: [],
     sections: [
       img("l02-01", "The chapter 2 projects spread across a work table: planner pages, journaling cards, mini albums and supplies"),
@@ -73,7 +73,7 @@ export const CREATIVE_LIFE_DOCUMENTED_LESSONS: ClassDay[] = [
   {
     day: 3,
     title: "The myth of creative genius",
-    demo: { id: "a8ac066d-eeb4-4258-a322-363ee0ef221a", caption: "The myth of creative genius. 5 minutes.", mp4: "480p" },
+    demo: { id: "a8ac066d-eeb4-4258-a322-363ee0ef221a", poster: "/classes/creative-life-documented/poster-l03.jpg", caption: "The myth of creative genius. 5 minutes.", mp4: "480p" },
     body: [],
     sections: [
       { p: "In this week's lesson we take on DOUBT, and other obstacles we face to living our best creative life. Check out the video and then download the PDF to learn six great practices to putting doubt behind you so you can get on to the work of creative expression. Ten new projects, tons of great insight, get started now!" },
@@ -83,7 +83,7 @@ export const CREATIVE_LIFE_DOCUMENTED_LESSONS: ClassDay[] = [
   {
     day: 4,
     title: "Putting the scrap back in scrapbooking",
-    demo: { id: "a9c9e00e-3d4e-4b55-befe-6bc96cfd989f", caption: "Putting the scrap back in scrapbooking. 4 minutes.", mp4: "480p" },
+    demo: { id: "a9c9e00e-3d4e-4b55-befe-6bc96cfd989f", poster: "/classes/creative-life-documented/poster-l04.jpg", caption: "Putting the scrap back in scrapbooking. 4 minutes.", mp4: "480p" },
     body: [],
     sections: [
       { p: "If you've ever had product envy and used that as an excuse not to get making, this chapter is for you. We reveal why the right mindset is more important than the right supplies when it comes to getting creative, and how this kind of thinking can make the whole world your canvas! Jump in by watching the video and then be sure to download the workbook for more projects and some fun assignments for this week." },
@@ -95,7 +95,7 @@ export const CREATIVE_LIFE_DOCUMENTED_LESSONS: ClassDay[] = [
   {
     day: 5,
     title: "The big picture",
-    demo: { id: "27ef7560-2f12-48bf-a559-2e0d8252c60a", caption: "The big picture. 5 minutes.", mp4: "480p" },
+    demo: { id: "27ef7560-2f12-48bf-a559-2e0d8252c60a", poster: "/classes/creative-life-documented/poster-l05.jpg", caption: "The big picture. 5 minutes.", mp4: "480p" },
     body: [],
     sections: [
       { p: "Care to guess how many photos Amy has on her phone? Or how many photos she can get onto a single planner spread? Or how Jamie does her multi photo layouts without making them feel cluttered? These answers and more featured in this week's chapter on the Big Picture." },

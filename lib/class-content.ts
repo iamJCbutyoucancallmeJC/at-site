@@ -2,6 +2,8 @@
 // generic; a new class adds a content file and a line here.
 
 import "server-only"
+import { statSync } from "node:fs"
+import path from "node:path"
 import type { ClassDay } from "@/content/classes/glimmers"
 import { GLIMMERS_DAYS, GLIMMERS_CONTAINER, type ContainerCue } from "@/content/classes/glimmers"
 import { BRUSH_LETTERING_LESSONS } from "@/content/classes/brush-lettering"
@@ -29,6 +31,33 @@ export function getClassDay(slug: string, n: number): ClassDay | null {
 // allow-list the files route checks before touching the filesystem.
 export function isClassFile(slug: string, name: string): boolean {
   return getClassDays(slug).some((d) => d.files?.some((f) => f.name === name))
+}
+
+// The name a printable saves under (walkthrough finding A4, 12/17): the class and
+// the button's own words, not the file on disk ("Lesson_3.pdf" was the week 3
+// sticker sheet). "Download the Chapter 1 booklet (PDF, 14 pages)" in The
+// Creative Life: Documented saves as "The Creative Life Documented - Chapter 1
+// booklet.pdf"; "The week 3 printable (PDF)" in Your Brightest Year Yet saves
+// as "Your Brightest Year Yet - Week 3 printable.pdf".
+export function downloadName(classTitle: string, file: { name: string; label: string }): string {
+  const words = file.label
+    .replace(/^(download\s+)?(the\s+)?/i, "")
+    .replace(/\s*\([^)]*\)\s*$/, "")
+    .replace(/\s+(pdf|jpg)$/i, "")
+    .trim()
+  const label = words ? words[0].toUpperCase() + words.slice(1) : path.parse(file.name).name
+  const clean = (s: string) => s.replace(/[\\/:*?"<>|]+/g, "").replace(/\s+/g, " ").trim()
+  return `${clean(classTitle)} - ${clean(label)}${path.extname(file.name).toLowerCase()}`
+}
+
+// "6.8 MB" for a printable, read from the file the route serves; null if missing.
+export function fileSize(slug: string, name: string): string | null {
+  try {
+    const bytes = statSync(path.join(process.cwd(), "content", "classes", slug, "files", path.basename(name))).size
+    return bytes >= 1e6 ? `${(bytes / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1e3))} KB`
+  } catch {
+    return null
+  }
 }
 
 const CONTAINER_BY_SLUG: Record<string, { welcome: ContainerCue[]; walkthrough: ContainerCue[] }> = {

@@ -13,10 +13,11 @@ import PageEngagementTracker from "@/components/page-engagement-tracker"
 import PromptBlock from "@/components/class/prompt-block"
 import GuidedPlayer from "@/components/class/guided-player"
 import DemoPlayer from "@/components/class/demo-player"
+import ZoomImage from "@/components/class/zoom-image"
 import { getClass, isDayOpenOn, unlockDate, formatUnlockDate, isLibrary } from "@/lib/classes"
 import { viewerDate } from "@/lib/class-viewer"
 import { getClassClaim } from "@/lib/class-session"
-import { getClassDay, getClassDays } from "@/lib/class-content"
+import { getClassDay, getClassDays, fileSize } from "@/lib/class-content"
 import { getAnswers } from "@/lib/class-answers"
 import { playbackSource } from "@/lib/video"
 
@@ -42,6 +43,23 @@ function inline(text: string) {
   })
 }
 
+// The tab names the lesson (finding A5, 12/17). A daily class names only the
+// day, so a guessed URL never shows a title before its date.
+export async function generateMetadata({ params }: { params: Promise<{ slug: string; n: string }> }) {
+  const { slug, n } = await params
+  const c = getClass(slug)
+  if (!c) return { title: "Class | Amy Tangerine" }
+  const lesson = isLibrary(c) ? getClassDay(slug, Number(n)) : null
+  return {
+    title: lesson ? `${lesson.title} | ${c.title}` : `Day ${n} | ${c.title}`,
+    robots: { index: false, follow: false },
+  }
+}
+
+// One heading style for a lesson's subheads and list labels: real headings, so a
+// screen reader can move through the lesson by them (finding A6, 12/17).
+const SUBHEAD = "text-[14px] uppercase tracking-[0.16em] font-semibold"
+
 export default async function ClassDayPage({ params }: { params: Promise<{ slug: string; n: string }> }) {
   const { slug, n: nRaw } = await params
   const c = getClass(slug)
@@ -56,15 +74,22 @@ export default async function ClassDayPage({ params }: { params: Promise<{ slug:
   if (isLibrary(c)) {
     const lesson = getClassDay(slug, n)
     if (!lesson) notFound()
+    // The button carries the words; the "(PDF, 14 pages)" moves under it beside the
+    // size, so a long label doesn't wrap to an orphan word on a phone (12/17 sweep).
+    const files = (lesson.files ?? []).map((f) => {
+      const m = f.label.match(/^(.*?)\s*\(([^)]*)\)\s*$/)
+      const detail = [m?.[2], fileSize(slug, f.name)].filter(Boolean).join(", ")
+      return { ...f, button: m ? m[1] : f.label, detail }
+    })
     const videos = await Promise.all(
       (lesson.demo ? [lesson.demo].flat() : []).map(async (d) => ({ ...d, src: await playbackSource(d.id, undefined, d.mp4) })),
     )
     return (
       <main className="max-w-3xl mx-auto px-6 pt-12 pb-24">
         <PageEngagementTracker page={`class-${slug}-lesson-${n}`} />
-        <p className="text-[12px] mb-8">
+        <p className="text-[14px] mb-8">
           <Link href={`/classes/${slug}`} className="underline underline-offset-2" style={{ color: "var(--color-ink-soft)" }}>
-            {c.title}
+            All lessons in {c.title}
           </Link>
         </p>
         <p className="text-[12px] uppercase tracking-[0.2em] font-semibold mb-4" style={link}>
@@ -81,7 +106,7 @@ export default async function ClassDayPage({ params }: { params: Promise<{ slug:
         {videos.map((d) =>
           d.src ? (
             <div key={d.id} className="mb-12">
-              <DemoPlayer hls={d.src.hls} hlsQuery={d.src.hlsQuery} mp4={d.src.mp4} poster={d.src.poster} caption={d.caption} label={lesson.title} />
+              <DemoPlayer hls={d.src.hls} hlsQuery={d.src.hlsQuery} mp4={d.src.mp4} poster={d.poster ?? d.src.poster} caption={d.caption} label={lesson.title} />
             </div>
           ) : (
             <p key={d.id} className="mb-12 text-[15px] italic" style={{ color: "var(--color-ink-soft)" }}>
@@ -89,6 +114,14 @@ export default async function ClassDayPage({ params }: { params: Promise<{ slug:
             </p>
           ),
         )}
+        {files.length ? (
+          // The printables sit under a long lesson; say so up top (finding A3, 12/17).
+          <p className="-mt-6 mb-10 text-[15px]">
+            <a href="#printables" className="underline underline-offset-2 font-semibold" style={link}>
+              {files.length === 1 ? "This lesson has a printable. Go to it" : `This lesson has ${files.length} printables. Go to them`}
+            </a>
+          </p>
+        ) : null}
         <div className="max-w-2xl">
           {lesson.body.length ? (
             <div className="space-y-5">
@@ -109,9 +142,9 @@ export default async function ClassDayPage({ params }: { params: Promise<{ slug:
                 {inline(b.p)}
               </p>
             ) : "h" in b ? (
-              <p key={i} className="text-[12px] uppercase tracking-[0.2em] font-semibold mt-10 mb-1" style={link}>
+              <h2 key={i} className={`${SUBHEAD} mt-10 mb-1`} style={link}>
                 {b.h}
-              </p>
+              </h2>
             ) : "quote" in b ? (
               <blockquote
                 key={i}
@@ -121,14 +154,25 @@ export default async function ClassDayPage({ params }: { params: Promise<{ slug:
                 {inline(b.quote)}
               </blockquote>
             ) : "img" in b ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img key={i} src={b.img} alt={b.alt} loading="lazy" className="mt-6 w-full h-auto rounded-sm" />
+              // Opens bigger on a tap (finding A1, 12/17).
+              <ZoomImage key={i} src={b.img} alt={b.alt} />
+            ) : "youtube" in b ? (
+              <div key={i} className="mt-6 w-full aspect-video overflow-hidden rounded-sm" style={{ background: "var(--color-gray-light)" }}>
+                <iframe
+                  src={`https://www.youtube-nocookie.com/embed/${b.youtube}?rel=0`}
+                  title={b.title}
+                  loading="lazy"
+                  allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                  allowFullScreen
+                  className="w-full h-full block border-0"
+                />
+              </div>
             ) : (
               <section key={i} className="mt-6">
                 {b.label ? (
-                  <p className="text-[12px] uppercase tracking-[0.2em] font-semibold mt-10 mb-4" style={link}>
+                  <h3 className={`${SUBHEAD} mt-10 mb-4`} style={link}>
                     {b.label}
-                  </p>
+                  </h3>
                 ) : null}
                 {(() => {
                   const items = b.list.map((it) => {
@@ -153,30 +197,29 @@ export default async function ClassDayPage({ params }: { params: Promise<{ slug:
               </section>
             ),
           )}
-          {lesson.files?.length ? (
-            <ul className="mt-10 space-y-2">
-              {lesson.files.map((f) => (
-                <li key={f.name}>
-                  <a href={`/classes/${slug}/files/${encodeURIComponent(f.name)}`} className="cta-teal cta--compact">
-                    {f.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
+          {files.length ? (
+            <section id="printables" className="mt-14 scroll-mt-6">
+              <h2 className={`${SUBHEAD} mb-5`} style={link}>
+                {files.length === 1 ? "Printable for this lesson" : "Printables for this lesson"}
+              </h2>
+              <ul className="space-y-4">
+                {files.map((f) => (
+                  <li key={f.name} className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4">
+                    <a href={`/classes/${slug}/files/${encodeURIComponent(f.name)}`} className="cta-teal cta--compact w-full sm:w-auto">
+                      {f.button}
+                    </a>
+                    {f.detail ? (
+                      <span className="text-[13px] text-center sm:text-left" style={{ color: "var(--color-ink-soft)" }}>
+                        {f.detail}
+                      </span>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            </section>
           ) : null}
         </div>
-        <nav className="mt-14 flex justify-between text-[14px] max-w-2xl">
-          {n > 1 ? (
-            <Link href={`/classes/${slug}/day/${n - 1}`} className="underline underline-offset-2" style={link}>
-              Lesson {n - 1}
-            </Link>
-          ) : <span />}
-          {n < c.days ? (
-            <Link href={`/classes/${slug}/day/${n + 1}`} className="underline underline-offset-2" style={link}>
-              Lesson {n + 1}
-            </Link>
-          ) : <span />}
-        </nav>
+        <LessonNav slug={slug} classTitle={c.title} n={n} days={c.days} />
       </main>
     )
   }
@@ -296,7 +339,7 @@ export default async function ClassDayPage({ params }: { params: Promise<{ slug:
           {demos.map((d) =>
             d.src ? (
               <div key={d.id} className="mt-12">
-                <DemoPlayer hls={d.src.hls} hlsQuery={d.src.hlsQuery} mp4={d.src.mp4} poster={d.src.poster} caption={d.caption} />
+                <DemoPlayer hls={d.src.hls} hlsQuery={d.src.hlsQuery} mp4={d.src.mp4} poster={d.poster ?? d.src.poster} caption={d.caption} />
               </div>
             ) : null,
           )}
@@ -359,5 +402,61 @@ export default async function ClassDayPage({ params }: { params: Promise<{ slug:
         ) : <span />}
       </nav>
     </main>
+  )
+}
+
+// Next and previous as buttons that name the lesson, a way back to the list, and
+// a finish line on the last lesson instead of a dead end (finding A2, 12/17).
+function LessonNav({ slug, classTitle, n, days }: { slug: string; classTitle: string; n: number; days: number }) {
+  if (days < 2) return null
+  const prev = n > 1 ? getClassDay(slug, n - 1) : null
+  const next = n < days ? getClassDay(slug, n + 1) : null
+  const card = "block rounded-lg px-5 py-4 transition-colors hover:bg-[var(--color-teal-tint)]"
+  const ring = { boxShadow: "inset 0 0 0 1.5px var(--color-ink)", color: "var(--color-ink)" }
+  return (
+    <nav aria-label="Lessons" className="mt-16 max-w-2xl">
+      {next ? null : (
+        <div className="mb-8 rounded-lg px-6 py-6" style={{ background: "var(--color-paper)" }}>
+          <p className="text-[20px] font-bold leading-snug mb-2" style={{ color: "var(--color-ink)" }}>
+            {`That's the last lesson of ${classTitle}.`}
+          </p>
+          <p className="text-[16px] leading-relaxed mb-5" style={{ color: "var(--color-ink)" }}>
+            Every lesson stays open, so come back to any of them whenever you like.
+          </p>
+          <Link href={`/classes/${slug}`} className="cta-teal cta--compact w-full sm:w-auto">
+            Back to all lessons
+          </Link>
+        </div>
+      )}
+      <div className="grid gap-3 sm:grid-cols-2">
+        {prev ? (
+          <Link href={`/classes/${slug}/day/${n - 1}`} className={`${card}${next ? "" : " sm:col-span-2"}`} style={ring}>
+            <span className="block text-[12px] uppercase tracking-[0.16em] font-semibold mb-1" style={link}>
+              Previous: lesson {n - 1}
+            </span>
+            <span className="block text-[16px] font-semibold leading-snug">{prev.title}</span>
+          </Link>
+        ) : (
+          <span className="hidden sm:block" />
+        )}
+        {next ? (
+          <Link
+            href={`/classes/${slug}/day/${n + 1}`}
+            className={`${card} sm:text-right`}
+            style={{ ...ring, background: "var(--color-teal)", boxShadow: "none" }}
+          >
+            <span className="block text-[12px] uppercase tracking-[0.16em] font-semibold mb-1">Next: lesson {n + 1}</span>
+            <span className="block text-[16px] font-semibold leading-snug">{next.title}</span>
+          </Link>
+        ) : null}
+      </div>
+      {next ? (
+        <p className="mt-6 text-center text-[15px]">
+          <Link href={`/classes/${slug}`} className="underline underline-offset-2" style={link}>
+            All lessons
+          </Link>
+        </p>
+      ) : null}
+    </nav>
   )
 }

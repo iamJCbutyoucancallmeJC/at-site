@@ -45,7 +45,7 @@ export const BRUSH_LETTERING_LESSONS: ClassDay[] = [
   {
     day: 2,
     title: "Supplies and warmup",
-    demo: { id: "02bc6798-6127-4315-b6c8-812a57f5fe75", caption: "Supplies and warmup. 14 minutes." },
+    demo: { id: "02bc6798-6127-4315-b6c8-812a57f5fe75", poster: "/classes/brush-lettering/poster-l02.jpg", caption: "Supplies and warmup. 14 minutes." },
     body: [],
     sections: [
       { p: "In this lesson I share popular brushes, paints and paper, and I reveal my go-to supplies for brush lettering." },
@@ -67,9 +67,9 @@ export const BRUSH_LETTERING_LESSONS: ClassDay[] = [
           { text: "Watercolor set", links: [{ label: "Amazon", href: amazon("B013S1A4Q2") }] },
           { text: "Tim Holtz Detailer Tip Brush", links: [{ label: "Amazon", href: amazon("B007FXPGVS") }] },
           "#2 Round Brush",
-          { text: "Koi Watercolor Set 30 Colors", links: [{ label: "Amazon", href: amazon("B01BKABXOA") }] },
+          "Koi Watercolor Set 30 Colors",
           { text: "Koi Watercolor Set 24 Colors", links: [{ label: "Amazon", href: amazon("B001OVG40E") }] },
-          { text: "American Crafts White cardstock", links: [{ label: "Amazon", href: amazon("B001O5QJ5K") }] },
+          "American Crafts White cardstock",
         ],
       },
     ],
@@ -77,7 +77,7 @@ export const BRUSH_LETTERING_LESSONS: ClassDay[] = [
   {
     day: 3,
     title: "Alphabet: A to lower case E",
-    demo: { id: "e84f2f82-6c45-4a1b-a39f-d4d60d4092ec", caption: "Alphabet, A to lower case E. 11 minutes." },
+    demo: { id: "e84f2f82-6c45-4a1b-a39f-d4d60d4092ec", poster: "/classes/brush-lettering/poster-l03.jpg", caption: "Alphabet, A to lower case E. 11 minutes." },
     body: [],
     sections: [
       { p: "In this section we'll be lettering \"A\" to lower case \"E\" of the alphabet." },
@@ -98,28 +98,28 @@ export const BRUSH_LETTERING_LESSONS: ClassDay[] = [
   {
     day: 4,
     title: "Alphabet: upper case E to H",
-    demo: { id: "ddc3825d-d8b6-4ff5-b9ea-36b991ec000e", caption: "Alphabet, upper case E to H. 9 minutes." },
+    demo: { id: "ddc3825d-d8b6-4ff5-b9ea-36b991ec000e", poster: "/classes/brush-lettering/poster-l04.jpg", caption: "Alphabet, upper case E to H. 9 minutes." },
     body: [],
     sections: [{ p: "Alphabet continued. This video features letters upper case \"E\" through to \"H.\"" }],
   },
   {
     day: 5,
     title: "Alphabet: I to O",
-    demo: { id: "1081cc1d-caf0-4548-9095-4b8b5aa0a559", caption: "Alphabet, I to O. 8 minutes." },
+    demo: { id: "1081cc1d-caf0-4548-9095-4b8b5aa0a559", poster: "/classes/brush-lettering/poster-l05.jpg", caption: "Alphabet, I to O. 8 minutes." },
     body: [],
     sections: [{ p: "Alphabet continued. Letters \"I-O\"." }],
   },
   {
     day: 6,
     title: "Alphabet: P to Z",
-    demo: { id: "81024918-ec65-4660-9a33-9bd694a88b0e", caption: "Alphabet, P to Z. 8 minutes." },
+    demo: { id: "81024918-ec65-4660-9a33-9bd694a88b0e", poster: "/classes/brush-lettering/poster-l06.jpg", caption: "Alphabet, P to Z. 8 minutes." },
     body: [],
     sections: [{ p: "Alphabet continued. Letters \"P-Z\"." }],
   },
   {
     day: 7,
     title: "Putting it all together with scripting",
-    demo: { id: "38227ea6-e9f9-471d-a9b6-6b891ccddc8f", caption: "Putting it all together with scripting. 10 minutes." },
+    demo: { id: "38227ea6-e9f9-471d-a9b6-6b891ccddc8f", poster: "/classes/brush-lettering/poster-l07.jpg", caption: "Putting it all together with scripting. 10 minutes." },
     body: [],
   },
 ]
