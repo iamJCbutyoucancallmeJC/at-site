@@ -180,7 +180,7 @@ export const CLASSES: ClassDef[] = [
     days: 24,
     format: "library",
     tagline: "Six weeks, six colors, one rainbow traveler's notebook: seven videos, about two and a half hours, the photos of every page and twenty-two printables. Every lesson is open; go at your own pace.",
-    photo: { src: "/classes/brightest-year-yet/l12-01.jpg", alt: "Amy's vision board collage of words, photos and magazine cut-outs" },
+    photo: { src: "/classes/brightest-year-yet/l23-01.jpg", alt: "Amy's rainbow traveler's notebook, open to The future looks bright", position: "50% 50%" },
   },
   {
     // Amy's free guide from the Kajabi opt-in page /free-guide (form 350934), the one
