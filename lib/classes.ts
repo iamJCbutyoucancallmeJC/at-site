@@ -166,6 +166,23 @@ export const CLASSES: ClassDef[] = [
     photo: { src: "/classes/creative-life-documented/l01-01.jpg", alt: "The chapter 1 projects laid out on a white table: a traveler's notebook, a planner, a scrapbook layout and watercolors" },
   },
   {
+    // Kajabi's "Your Brightest Year Yet Workshop" (course 297896, 176 members on 10/27),
+    // Amy's January 2020 six-week workshop, rebuilt from the 10/27 archive for past
+    // students (t2498). Not for sale: no product, no sales page. Access is a link minted
+    // per student (scripts/class-mint-link.mjs brightest-year-yet --csv ...), sent with
+    // the move email (t2492). Its alumni are also on Klaviyo list RPB53v for Brightest
+    // Month marketing; that list is not access. The SKU prefix is reserved.
+    slug: "brightest-year-yet",
+    title: "Your Brightest Year Yet",
+    productIds: [],
+    skuPrefix: "CLASS-BRIGHTEST-YEAR-YET",
+    startDate: "2020-01-01", // unused for a library; every lesson is open
+    days: 24,
+    format: "library",
+    tagline: "Six weeks, six colors, one rainbow traveler's notebook: seven videos, about two and a half hours, the photos of every page and twenty-two printables. Every lesson is open; go at your own pace.",
+    photo: { src: "/classes/brightest-year-yet/l12-01.jpg", alt: "Amy's vision board collage of words, photos and magazine cut-outs" },
+  },
+  {
     // Amy's free guide from the Kajabi opt-in page /free-guide (form 350934), the one
     // Linktree and the YouTube About page link (t2499). One lesson: the 8-page PDF.
     slug: "lift-your-creative-spirits",
