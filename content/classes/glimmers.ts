@@ -48,7 +48,10 @@ export type ClassVideo = { id: string; cues?: Cue[] }
 // mp4: the size of the MP4 fallback that browsers without MSE (iPhone Safari) play,
 // when 720p does not exist: Bunny makes no rendition above the source, so a 528p
 // upload (The Creative Life: Documented chapters 3 to 5, t2497) needs "480p".
-export type ClassDemo = { id: string; caption: string; mp4?: string }
+// poster: a frame chosen by eye from the video (public/classes/<slug>/poster-lNN.jpg),
+// used in place of Bunny's automatic thumbnail, which often lands on Amy mid-word or
+// a hand over the page (JC 12/17: "start on creatively interesting images").
+export type ClassDemo = { id: string; caption: string; mp4?: string; poster?: string }
 export type ClassPhoto = { src: string; alt: string }
 
 export type ClassDay = {

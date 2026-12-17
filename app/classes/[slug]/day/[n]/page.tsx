@@ -100,7 +100,7 @@ export default async function ClassDayPage({ params }: { params: Promise<{ slug:
         {videos.map((d) =>
           d.src ? (
             <div key={d.id} className="mb-12">
-              <DemoPlayer hls={d.src.hls} hlsQuery={d.src.hlsQuery} mp4={d.src.mp4} poster={d.src.poster} caption={d.caption} label={lesson.title} />
+              <DemoPlayer hls={d.src.hls} hlsQuery={d.src.hlsQuery} mp4={d.src.mp4} poster={d.poster ?? d.src.poster} caption={d.caption} label={lesson.title} />
             </div>
           ) : (
             <p key={d.id} className="mb-12 text-[15px] italic" style={{ color: "var(--color-ink-soft)" }}>
@@ -322,7 +322,7 @@ export default async function ClassDayPage({ params }: { params: Promise<{ slug:
           {demos.map((d) =>
             d.src ? (
               <div key={d.id} className="mt-12">
-                <DemoPlayer hls={d.src.hls} hlsQuery={d.src.hlsQuery} mp4={d.src.mp4} poster={d.src.poster} caption={d.caption} />
+                <DemoPlayer hls={d.src.hls} hlsQuery={d.src.hlsQuery} mp4={d.src.mp4} poster={d.poster ?? d.src.poster} caption={d.caption} />
               </div>
             ) : null,
           )}
