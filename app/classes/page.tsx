@@ -27,16 +27,16 @@ const ASK = `mailto:${HELP}?subject=${encodeURIComponent("My class link")}&body=
 const FAQ = [
   {
     q: "Where is my class now?",
-    a: "Right here on amytangerine.com. Every lesson, video and printable came with it, and it's yours for good, just as before. We emailed each student their own link in early January 2027.",
+    a: "Right here on amytangerine.com. Every lesson, video and printable came with it, and it's yours for good, just as before. Each student gets their own link: email us and we'll send yours.",
+    link: { href: ASK, label: "Email us for your link" },
   },
   {
     q: "How do I get in?",
-    a: "Open the link in your email. There's no account to make and no password: the link is your way in. Open it once on each phone or computer you use, and the class stays open there.",
+    a: "Open the link we send you. There's no account to make and no password: the link is your way in. Open it once on each phone or computer you use, and the class stays open there.",
   },
   {
-    q: "I can't find the email with my link.",
-    a: `Search your inbox for "amytangerine". Still nothing? Email ${HELP} from the address you used on the old class site, tell us which class, and we'll send your link again.`,
-    link: { href: ASK, label: "Email us for your link" },
+    q: "How do you know it's my class?",
+    a: `Write from the email address you used on the old class site and tell us which class. We check it against the class list and send your link, usually within a day.`,
   },
   {
     q: "Does it cost anything?",
@@ -75,10 +75,13 @@ export default function ClassesHome() {
       <h1 className="text-[32px] md:text-[44px] font-bold leading-tight mb-5" style={{ color: "var(--color-ink)" }}>
         Your class has a new home
       </h1>
-      <p className="text-[18px] leading-relaxed mb-12 max-w-2xl" style={{ color: "var(--color-ink-soft)" }}>
+      <p className="text-[18px] leading-relaxed mb-8 max-w-2xl" style={{ color: "var(--color-ink-soft)" }}>
         Amy&apos;s online classes moved from the old class site to amytangerine.com. If you took one, it&apos;s all here:
-        every lesson, every video, every printable, and it&apos;s still yours.
+        every lesson, every video, every printable, and it&apos;s still yours. Email us and we&apos;ll send your link.
       </p>
+      <a href={ASK} className="cta-primary w-full sm:w-auto mb-14">
+        Email us for your link
+      </a>
 
       {moved.length ? (
         <ul className="grid grid-cols-2 gap-4 md:gap-6 mb-16">
