@@ -9,6 +9,11 @@
   "entries": [
     {
       "date": "2026-12-17",
+      "title": "A home page for Amy's classes, with the answers",
+      "summary": "amytangerine.com/classes shows the classes that moved from the old class site, each with its own photo, and answers the questions a past student brings: where the class is now, how to get in without a password, and how to get a link again. One button writes to us."
+    },
+    {
+      "date": "2026-12-17",
       "title": "Class lessons that are easier to read and move through",
       "summary": "In every class, a photo of Amy's pages opens bigger with a tap, so her handwriting reads on a phone. Each lesson ends with buttons that name the previous and next lesson, the last lesson says you've finished, printables are pointed to from the top of the lesson and save under names you'll recognize, and each tab names its lesson."
     },
