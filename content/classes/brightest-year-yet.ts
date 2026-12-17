@@ -59,7 +59,7 @@ export const BRIGHTEST_YEAR_YET_LESSONS: ClassDay[] = [
     day: 1,
     module: "Introduction",
     title: "Welcome to Your Brightest Year Yet",
-    demo: { id: "c3ee08c4-dfaf-4ee8-bb29-ddf6b628a1cd", caption: "Welcome. 6 minutes." },
+    demo: { id: "c3ee08c4-dfaf-4ee8-bb29-ddf6b628a1cd", poster: "/classes/brightest-year-yet/poster-l01.jpg", caption: "Welcome. 6 minutes." },
     body: [],
     sections: [
       { p: "Welcome to your best year yet! Your journey up until this point has likely been full of enriching experiences, highs and lows, and adventures only you could take. I am so grateful to welcome the version of you that has chosen to show up here." },
@@ -83,7 +83,7 @@ export const BRIGHTEST_YEAR_YET_LESSONS: ClassDay[] = [
     day: 3,
     module: "Week 1: Heart & soul",
     title: "Heart & soul",
-    demo: { id: "045bad3c-5079-4874-9cce-c73b961dd4a1", caption: "Heart & soul. 22 minutes." },
+    demo: { id: "045bad3c-5079-4874-9cce-c73b961dd4a1", poster: "/classes/brightest-year-yet/poster-l03.jpg", caption: "Heart & soul. 22 minutes." },
     body: [],
     sections: [
       { p: "Hi Friend," },
@@ -136,7 +136,7 @@ export const BRIGHTEST_YEAR_YET_LESSONS: ClassDay[] = [
     day: 5,
     module: "Week 2: Mindset",
     title: "Mindset",
-    demo: { id: "d23bb02f-e4cd-40c0-8494-ab1f87bee300", caption: "Mindset. 24 minutes." },
+    demo: { id: "d23bb02f-e4cd-40c0-8494-ab1f87bee300", poster: "/classes/brightest-year-yet/poster-l05.jpg", caption: "Mindset. 24 minutes." },
     body: [],
     sections: [
       img("l05-01", "Hand-lettered quote: Your life is as good as your mindset"),
@@ -210,7 +210,7 @@ export const BRIGHTEST_YEAR_YET_LESSONS: ClassDay[] = [
     day: 9,
     module: "Week 3: Vibe and tribe",
     title: "Vibe and tribe",
-    demo: { id: "4c19c05d-56af-4656-8209-b22ab285483f", caption: "Vibe and tribe. 24 minutes." },
+    demo: { id: "4c19c05d-56af-4656-8209-b22ab285483f", poster: "/classes/brightest-year-yet/poster-l09.jpg", caption: "Vibe and tribe. 24 minutes." },
     body: [],
     sections: [
       img("l09-01", "Hand-lettered quote: Always bring your own sunshine"),
@@ -282,7 +282,7 @@ export const BRIGHTEST_YEAR_YET_LESSONS: ClassDay[] = [
     day: 12,
     module: "Week 4: Vision",
     title: "Vision",
-    demo: { id: "ee16eb77-77eb-4681-9d8b-e83a0a1666ea", caption: "Vision. 21 minutes." },
+    demo: { id: "ee16eb77-77eb-4681-9d8b-e83a0a1666ea", poster: "/classes/brightest-year-yet/poster-l12.jpg", caption: "Vision. 21 minutes." },
     body: [],
     sections: [
       img("l12-01", "A page from Amy's notebook"),
@@ -375,7 +375,7 @@ export const BRIGHTEST_YEAR_YET_LESSONS: ClassDay[] = [
     day: 16,
     module: "Week 5: Ritual",
     title: "Ritual",
-    demo: { id: "2d7c79cc-fa15-41be-ad50-a30182d9b945", caption: "Ritual. 26 minutes." },
+    demo: { id: "2d7c79cc-fa15-41be-ad50-a30182d9b945", poster: "/classes/brightest-year-yet/poster-l16.jpg", caption: "Ritual. 26 minutes." },
     body: [],
     sections: [
       { p: "The color blue: Blue is the color of the sky and sea. It is often associated with depth and stability. It symbolizes:" },
@@ -497,7 +497,7 @@ export const BRIGHTEST_YEAR_YET_LESSONS: ClassDay[] = [
     day: 21,
     module: "Week 6: Passions",
     title: "Passions",
-    demo: { id: "8b7f54eb-758b-4907-a84a-d12f3391603e", caption: "Passions. 25 minutes." },
+    demo: { id: "8b7f54eb-758b-4907-a84a-d12f3391603e", poster: "/classes/brightest-year-yet/poster-l21.jpg", caption: "Passions. 25 minutes." },
     body: [],
     sections: [
       img("l21-01", "Hand-lettered quote: Be strong enough to pursue your passions"),
