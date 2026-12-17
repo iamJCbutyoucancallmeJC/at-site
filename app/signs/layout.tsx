@@ -34,6 +34,9 @@ export const metadata: Metadata = {
   title: "Sign Maker | Amy Tangerine",
   description:
     "Type a phrase and see it go up on a letter-board sign, one card at a time. Save it as a PNG for stickers.",
+  // Unlisted until Amy's launch (held 11/9, t1378): out of the nav and the
+  // sitemap, and kept out of search. Drop this line when it goes public.
+  robots: { index: false, follow: false },
 }
 
 export default function SignsLayout({ children }: { children: React.ReactNode }) {

@@ -49,25 +49,6 @@
     },
     {
       "date": "2026-11-01",
-      "title": "A sign maker under Fun Stuff",
-      "summary": "Type a phrase and it goes up on a slide-in letter board: a card per letter, a little crooked, an S upside down now and then. Share it or save a PNG for stickers.",
-      "note": "we should use amy's brand/logo not just her name",
-      "options": [
-        {
-          "key": "S1",
-          "title": "A painted sign",
-          "blurb": "Brush letters on a wooden board, guessed before the reference photo turned up. Read as a font trying to look loose."
-        },
-        {
-          "key": "S2",
-          "title": "A slide-in letter board",
-          "picked": "picked 10/20",
-          "blurb": "Built from the farmers market photo Amy sent in August: cards in rails, heavy condensed caps, quirks seeded by the phrase so the same sign renders the same way twice. Her logo in a band at the foot."
-        }
-      ]
-    },
-    {
-      "date": "2026-11-01",
       "title": "Three months of envelopes",
       "summary": "The Happy Mail page now shows the March, April and July envelopes side by side, and the April photo is the flat lay without a hand in it. The homepage Happy Mail card shows the newest month."
     },
