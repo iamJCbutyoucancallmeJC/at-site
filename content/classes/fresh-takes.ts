@@ -56,7 +56,7 @@ export const FRESH_TAKES_LESSONS: ClassDay[] = [
     day: 1,
     module: "Welcome",
     title: "Welcome to Fresh Takes on Traveler's Notebooks: a creative memory keeping course",
-    demo: { id: "9b3b69e2-e243-4ad5-bbc8-1fdc79e361c1", caption: "Welcome. 3 minutes." },
+    demo: { id: "9b3b69e2-e243-4ad5-bbc8-1fdc79e361c1", poster: "/classes/fresh-takes/poster-l01.jpg", caption: "Welcome. 3 minutes." },
     body: [],
     sections: [
       { p: "Welcome to the course! I'm so excited to have you here!" },
@@ -93,7 +93,7 @@ export const FRESH_TAKES_LESSONS: ClassDay[] = [
     day: 4,
     module: M1,
     title: "The basics of traveler's notebooks",
-    demo: { id: "4947628f-e1cb-45ce-995b-37ffb29b646e", caption: "The basics of traveler's notebooks. 4 minutes." },
+    demo: { id: "4947628f-e1cb-45ce-995b-37ffb29b646e", poster: "/classes/fresh-takes/poster-l04.jpg", caption: "The basics of traveler's notebooks. 4 minutes." },
     body: [],
     sections: [
       { p: "Be sure to watch the video above. In summary:" },
@@ -126,7 +126,7 @@ export const FRESH_TAKES_LESSONS: ClassDay[] = [
     day: 5,
     module: M1,
     title: "Why it's important to create and preserve memories",
-    demo: { id: "46f72db8-d958-4d97-b8aa-0cf52ed53328", caption: "Why it's important to create and preserve memories. 6 minutes." },
+    demo: { id: "46f72db8-d958-4d97-b8aa-0cf52ed53328", poster: "/classes/fresh-takes/poster-l05.jpg", caption: "Why it's important to create and preserve memories. 6 minutes." },
     body: [],
     sections: [
       { p: "Be sure to watch the video above. In summary:" },
@@ -141,7 +141,7 @@ export const FRESH_TAKES_LESSONS: ClassDay[] = [
     day: 6,
     module: M1,
     title: "Supplies for documenting in traveler's notebooks",
-    demo: { id: "96007cc0-18b5-47f7-9232-691ac8aa9977", caption: "Supplies for documenting in traveler's notebooks. 8 minutes." },
+    demo: { id: "96007cc0-18b5-47f7-9232-691ac8aa9977", poster: "/classes/fresh-takes/poster-l06.jpg", caption: "Supplies for documenting in traveler's notebooks. 8 minutes." },
     body: [],
     sections: [
       { p: "Make sure to watch the video above. I go over the kit supplies as well as the supplies I recommend and I show you how you can easily create a traveler's notebook spread with just five supplies. Don't forget to download the printable below." },
@@ -212,7 +212,7 @@ export const FRESH_TAKES_LESSONS: ClassDay[] = [
     day: 7,
     module: M1,
     title: "Mindset and \"mistakes\"",
-    demo: { id: "dcba4496-0cf6-4164-acba-0780ff07c596", caption: "Mindset and \"mistakes\". 4 minutes." },
+    demo: { id: "dcba4496-0cf6-4164-acba-0780ff07c596", poster: "/classes/fresh-takes/poster-l07.jpg", caption: "Mindset and \"mistakes\". 4 minutes." },
     body: [],
     sections: [
       { p: "This is the last video in Module 1." },
@@ -265,7 +265,7 @@ export const FRESH_TAKES_LESSONS: ClassDay[] = [
     day: 9,
     module: M2,
     title: "Using memorabilia in your traveler's notebooks",
-    demo: { id: "6f686e56-5382-49c1-bfe4-cca27f547439", caption: "Using memorabilia in your traveler's notebooks. 6 minutes." },
+    demo: { id: "6f686e56-5382-49c1-bfe4-cca27f547439", poster: "/classes/fresh-takes/poster-l09.jpg", caption: "Using memorabilia in your traveler's notebooks. 6 minutes." },
     body: [],
     sections: [
       { p: "Be sure to watch the video above. In summary:" },
@@ -314,7 +314,7 @@ export const FRESH_TAKES_LESSONS: ClassDay[] = [
     day: 10,
     module: M2,
     title: "Incorporating photos",
-    demo: { id: "f5c54832-96a1-48e4-8a99-5a2b929c48f8", caption: "Incorporating photos. 6 minutes." },
+    demo: { id: "f5c54832-96a1-48e4-8a99-5a2b929c48f8", poster: "/classes/fresh-takes/poster-l10.jpg", caption: "Incorporating photos. 6 minutes." },
     body: [],
     sections: [
       { p: "Watch the video above to learn about using photos in your traveler's notebooks. In summary:" },
@@ -343,7 +343,7 @@ export const FRESH_TAKES_LESSONS: ClassDay[] = [
     day: 11,
     module: M2,
     title: "Embellishing your TNs",
-    demo: { id: "757d4c82-a60b-4d92-8e7a-c13a4812e090", caption: "Embellishing your TNs. 7 minutes." },
+    demo: { id: "757d4c82-a60b-4d92-8e7a-c13a4812e090", poster: "/classes/fresh-takes/poster-l11.jpg", caption: "Embellishing your TNs. 7 minutes." },
     body: [],
     sections: [
       {
@@ -379,7 +379,7 @@ export const FRESH_TAKES_LESSONS: ClassDay[] = [
     day: 12,
     module: M2,
     title: "Journaling and lettering",
-    demo: { id: "44ef9a89-368d-4722-bd89-6f87f932dfbc", caption: "Journaling and lettering. 6 minutes." },
+    demo: { id: "44ef9a89-368d-4722-bd89-6f87f932dfbc", poster: "/classes/fresh-takes/poster-l12.jpg", caption: "Journaling and lettering. 6 minutes." },
     body: [],
     sections: [
       { p: "This is the final video in Module 2. In summary:" },
@@ -442,7 +442,7 @@ export const FRESH_TAKES_LESSONS: ClassDay[] = [
     day: 14,
     module: M3,
     title: "Using watercolors in your traveler's notebook",
-    demo: { id: "4420e4b4-fa5c-466e-80ce-aa997d3e3d30", caption: "Using watercolors in your traveler's notebook. 11 minutes." },
+    demo: { id: "4420e4b4-fa5c-466e-80ce-aa997d3e3d30", poster: "/classes/fresh-takes/poster-l14.jpg", caption: "Using watercolors in your traveler's notebook. 11 minutes." },
     body: [],
     sections: [
       { p: "This lesson is all about using watercolors in your TNs! Make sure you watch the video above. In summary:" },
@@ -473,7 +473,7 @@ export const FRESH_TAKES_LESSONS: ClassDay[] = [
     day: 15,
     module: M3,
     title: "Documenting adventures in your TN, part 1 (favorite complete album flip through)",
-    demo: { id: "639506eb-b87f-444e-9ef2-991db4096b81", caption: "Documenting adventures, part 1. 17 minutes." },
+    demo: { id: "639506eb-b87f-444e-9ef2-991db4096b81", poster: "/classes/fresh-takes/poster-l15.jpg", caption: "Documenting adventures, part 1. 17 minutes." },
     body: [],
     sections: [
       { p: "Part 1 of Lesson 2 is a flip through of one of my favorite traveler's notebooks documenting out family vacation to Italy." },
@@ -512,7 +512,7 @@ export const FRESH_TAKES_LESSONS: ClassDay[] = [
     day: 16,
     module: M3,
     title: "Documenting adventures in your TN, part 2",
-    demo: { id: "6caae964-4598-4da8-812e-a407c7e7e054", caption: "Documenting adventures, part 2. 14 minutes." },
+    demo: { id: "6caae964-4598-4da8-812e-a407c7e7e054", poster: "/classes/fresh-takes/poster-l16.jpg", caption: "Documenting adventures, part 2. 14 minutes." },
     body: [],
     sections: [
       { p: "This second part of Lesson 2 on documenting adventures in your traveler's notebooks." },
@@ -538,7 +538,7 @@ export const FRESH_TAKES_LESSONS: ClassDay[] = [
     day: 17,
     module: M3,
     title: "Self-care, personal development and self exploration",
-    demo: { id: "49a66efb-006c-4b2c-a665-9e2422d9f23c", caption: "Self-care, personal development and self exploration. 12 minutes." },
+    demo: { id: "49a66efb-006c-4b2c-a665-9e2422d9f23c", poster: "/classes/fresh-takes/poster-l17.jpg", caption: "Self-care, personal development and self exploration. 12 minutes." },
     body: [],
     sections: [
       { p: "This final lesson is on using your traveler's notebook for self-care, personal development and self exploration." },
@@ -612,14 +612,14 @@ export const FRESH_TAKES_LESSONS: ClassDay[] = [
     day: 19,
     module: M3,
     title: "Q+A session replay",
-    demo: { id: "ecf520bf-7326-4634-980b-25a9a9f60cc1", caption: "Q+A session replay. 70 minutes." },
+    demo: { id: "ecf520bf-7326-4634-980b-25a9a9f60cc1", poster: "/classes/fresh-takes/poster-l19.jpg", caption: "Q+A session replay. 70 minutes." },
     body: [],
   },
   {
     day: 20,
     module: WRAP,
     title: "Traveler's notebook flip through",
-    demo: { id: "7b6a6a44-99b5-4ae9-9f9c-55825aa16695", caption: "Traveler's notebook flip through. 5 minutes." },
+    demo: { id: "7b6a6a44-99b5-4ae9-9f9c-55825aa16695", poster: "/classes/fresh-takes/poster-l20.jpg", caption: "Traveler's notebook flip through. 5 minutes." },
     body: [],
     sections: [{ p: "Thanks again for joining in on the fun!" }],
   },
