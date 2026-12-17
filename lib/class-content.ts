@@ -37,10 +37,11 @@ export function isClassFile(slug: string, name: string): boolean {
 // the button's own words, not the file on disk ("Lesson_3.pdf" was the week 3
 // sticker sheet). "Download the Chapter 1 booklet (PDF, 14 pages)" in The
 // Creative Life: Documented saves as "The Creative Life Documented - Chapter 1
-// booklet.pdf".
+// booklet.pdf"; "The week 3 printable (PDF)" in Your Brightest Year Yet saves
+// as "Your Brightest Year Yet - Week 3 printable.pdf".
 export function downloadName(classTitle: string, file: { name: string; label: string }): string {
   const words = file.label
-    .replace(/^download\s+(the\s+)?/i, "")
+    .replace(/^(download\s+)?(the\s+)?/i, "")
     .replace(/\s*\([^)]*\)\s*$/, "")
     .replace(/\s+(pdf|jpg)$/i, "")
     .trim()
