@@ -22,13 +22,27 @@ export type Cue = {
 
 // The day's instructions for the PAPER page, as numbered steps (JC ruled
 // 10/14: the journal is the class; the page tells you what to do in it). The
-// field under the steps is an optional one-line log of what went on the page,
-// which Day 30 lists in order.
+// field under the steps is an optional one-line log of what went on the page.
+// Day 30 lists every day as a map of the month and shows a day's line beside
+// it only when the student left one (most never type one; d099, 12/4).
 export type Prompt = {
   key: string // the saved-log key for the day
   steps: string[]
   quoteBack?: string // key of an earlier log line to show in orange above the field
 }
+
+// Text in a library lesson may carry inline links as [label](https://...), so a
+// link can sit mid-sentence where the author put it (the library branch of app/classes/[slug]/day/[n]/page.tsx).
+export type LessonListItem = string | { text: string; links: { label: string; href: string }[] }
+export type LessonBlock =
+  | { p: string; small?: boolean }
+  | { list: LessonListItem[]; label?: string; ordered?: boolean }
+  // A small-caps subhead inside a lesson ("Basic supplies", "Sketch").
+  | { h: string }
+  // A set-off passage (Fresh Takes lesson 5's permission slip).
+  | { quote: string }
+  // A photo or sketch from /public (photos are not secret, as with Glimmers).
+  | { img: string; alt: string }
 
 export type ClassVideo = { id: string; cues?: Cue[] }
 export type ClassDemo = { id: string; caption: string }
@@ -37,10 +51,17 @@ export type ClassPhoto = { src: string; alt: string }
 export type ClassDay = {
   day: number
   title: string
+  // A library class's module heading ("Module 1: Introduction to Traveler's
+  // Notebooks"). The class home starts a new group where it changes.
+  module?: string
   // The day's steps, rendered beside the circle video (if any) or on their own.
-  prompt: Prompt
+  // A library lesson (lib/classes isLibrary) has none: it is watched, not logged.
+  prompt?: Prompt
   // Paragraphs of longer prose under the prompt, plain text.
   body: string[]
+  // A library lesson's text in its author's order: paragraphs and lists interleaved
+  // (Kajabi lessons mix them). Rendered after body; daily classes leave it unset.
+  sections?: LessonBlock[]
   // Amy's page photo(s) for the day (path under /public is fine: photos are not secret).
   // A list stacks in the same column, first on top.
   photo?: ClassPhoto | ClassPhoto[]
@@ -51,6 +72,8 @@ export type ClassDay = {
   demo?: ClassDemo | ClassDemo[]
   // Optional printable(s): file names inside content/classes/<slug>/files/.
   files?: { name: string; label: string }[]
+  // An optional titled list under the body (Day 30's December prompts, 11/30).
+  extras?: { label: string; intro?: string; items: { title: string; text: string }[] }
 }
 
 export const GLIMMERS_DAYS: ClassDay[] = [
@@ -305,8 +328,28 @@ export const GLIMMERS_DAYS: ClassDay[] = [
     demo: { id: "1d56473f-eea7-44ae-94d8-720df3356722", caption: "Amy's journal at the end of the 2023 class." },
     // Amy to camera, shot 10/8; Amy-only re-cut 10/14 (Bunny "glimmers-d30"), 4.4 s.
     video: { id: "8bf24e75-84aa-4a26-b884-a64e268b1ed8", cues: [{ at: 4.1, key: "d30" }] },
-    prompt: { key: "d30", steps: ["Read back through the month, page by page.", "Write what you notice.", "Your thirty log lines are below."] },
+    // Step 3 was "Your thirty log lines are below." Almost nobody types the optional
+    // line (6 of 120 on Day 1, 3 on Day 2: the writing is on paper, by design), so the
+    // list below is a map of the month with any typed lines beside their day (d099, 12/4).
+    prompt: { key: "d30", steps: ["Read back through the month, page by page.", "Write what you notice.", "Use the list below as a map of the month."] },
     body: ["Gratitude is not a 30-day practice, it's a lifelong one. Your journal is not complete, it is full."],
+    // Amy 11/30 on thread 1a1ed34bef8101cb: "let's do all of them, as is!" (the ten from JC's 11/20 note).
+    extras: {
+      label: "Prompts for December",
+      intro: "I promised you a few prompts for December. Pick and choose freely.",
+      items: [
+        { title: "Little lights.", text: "String lights, a candle, the sunset at 4:30. Notice one light that made you stop, and add it to the page." },
+        { title: "Holiday mail.", text: "Glue in a card or an envelope you got this month. Write a line about who sent it." },
+        { title: "Wrapped up.", text: "Save a scrap of wrapping paper, a ribbon or a gift tag. Write what was inside, or who it was for." },
+        { title: "A tradition.", text: "Write about one, old or new, and where it came from. If you don't have one, start a small one." },
+        { title: "Around the table.", text: "Pick a meal or a gathering this month. Who was there, and what did someone say that you want to remember?" },
+        { title: "The shortest day.", text: "December 21 is the longest night of the year. Write how you're resting this season, and let the page be quiet." },
+        { title: "Small moments.", text: "Look back over the whole year and list your top five small moments. Not the big ones." },
+        { title: "A thank-you.", text: "Write a note to someone who made your year better. Bonus points if you send it." },
+        { title: "Done is better than perfect.", text: "Find a page you started this year and never finished. Finish it, or leave it and write why that's okay." },
+        { title: "One word.", text: "Pick one word you want to carry into 2027. Letter it big, with whatever supplies are on hand." },
+      ],
+    },
   },
 ]
 

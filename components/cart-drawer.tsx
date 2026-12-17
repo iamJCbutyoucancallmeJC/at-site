@@ -7,10 +7,13 @@ import { usePathname } from "next/navigation"
 import { X, Minus, Plus, ShoppingBag } from "lucide-react"
 import { useCart, type CartItem } from "@/context/cart"
 import { trackEvent } from "@/lib/analytics"
+import { EMPTY_STATES } from "@/lib/shop-copy"
 import { HM_VARIANT_6MONTH_GID } from "@/lib/happy-mail-content"
 import { isChromelessRoute, isQuietRoute } from "@/lib/chromeless-routes"
-import { stashPendingCartToken } from "@/lib/pending-checkout-tokens"
-import { CART_NUDGE } from "@/lib/shop-copy"
+import { stashPendingCartToken, readLastShopifyCartId, rememberShopifyCartId } from "@/lib/pending-checkout-tokens"
+import { CART_NUDGE, SHIP_TIME_LINE } from "@/lib/shop-copy"
+import { useShopPaused } from "@/components/shop-pause"
+import { PAUSE_CART_LINE } from "@/lib/shop-pause"
 
 // The cart drawer (design finish, Phase 2, 2026-11-10): a sheet that rises from the
 // bottom of a phone (16px top radius) and slides in from the right on desktop (16px
@@ -52,10 +55,18 @@ function isHappyMailItem(item: CartItem): boolean {
   return item.productHandle.startsWith("happy-mail") || !!item.sellingPlanId
 }
 
+// Items that never ship (2026-11-26, t2113): every printable (all 22 handles start
+// "printable-", none requires shipping), the Glimmers and Gratitude class, the gift.
+// Read by handle, like Happy Mail above, so carts already saved in a browser work too.
+const NO_SHIP_HANDLES = new Set(["glimmers-and-gratitude", "give-happy-mail-gift"])
+function isNoShipItem(item: CartItem): boolean {
+  return item.productHandle.startsWith("printable-") || NO_SHIP_HANDLES.has(item.productHandle)
+}
+
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" })
 
 export default function CartDrawer() {
-  const { items, count, subtotal, isOpen, closeCart, removeItem, updateQty } = useCart()
+  const { items, count, subtotal, isOpen, closeCart, removeItem, updateQty, waitForPaidCheck } = useCart()
   const drawerRef = useRef<HTMLDivElement>(null)
   const pathname = usePathname()
 
@@ -75,12 +86,25 @@ export default function CartDrawer() {
   }, [isOpen])
 
   const hasLocalItems = items.some((i) => isLocalVariant(i.variantId))
-  const hasOneTimeItems = items.some((i) => !isHappyMailItem(i))
+  // The shipping lines below (the $8 nudge, ship time, USPS rates) need at least one
+  // item that ships: a printables-only cart has no package.
+  const hasShippableItems = items.some((i) => !isHappyMailItem(i) && !isNoShipItem(i))
+  // Holiday break (vault t2272): a cart filled before the 16th can still check out;
+  // the ship-time line tells it when the package goes out.
+  const paused = useShopPaused()
 
   const [checkingOut, setCheckingOut] = useState(false)
 
   async function handleCheckout() {
     setCheckingOut(true)
+    // The cart provider asks on each visit whether an earlier checkout was paid
+    // (t2325). A tap that lands while that answer is still out waits for it; if it
+    // took paid lines out, stop so the buyer sees what's left rather than paying
+    // for those lines twice. Normally the answer came long before the tap.
+    if (await waitForPaidCheck()) {
+      setCheckingOut(false)
+      return
+    }
     // GA4 standard ecommerce shape (items[] + value + currency) so native
     // funnel reports populate; item_count/subtotal kept for back-compat. The
     // authoritative revenue is the server-side `purchase` event. See t687.
@@ -115,10 +139,13 @@ export default function CartDrawer() {
           // GA client_id so the orders/create webhook can attribute the
           // server-side purchase event to this browsing session (t687).
           gaClientId: readGaClientId(),
+          // Reuse the cart an earlier tap made, so one buyer has one checkout.
+          reuseCartId: readLastShopifyCartId(),
         }),
       })
       if (!res.ok) throw new Error("checkout failed")
-      const { checkoutUrl, cartToken } = await res.json()
+      const { checkoutUrl, cartToken, cartId } = await res.json()
+      if (cartId) rememberShopifyCartId(cartId)
       // Stash the cart token so /thank-you can verify the round-trip and
       // only clear the local cart on a real checkout completion. Stashed as a
       // set so a checkout started in another tab doesn't clobber this one.
@@ -212,10 +239,10 @@ export default function CartDrawer() {
             <div className="flex flex-col items-center justify-center gap-4 py-12 md:h-full md:pb-16">
               <ShoppingBag size={40} style={{ color: "var(--color-border)" }} aria-hidden="true" />
               <p className="text-[16px] text-center" style={{ color: "var(--color-ink)" }}>
-                Your cart is empty
+                {EMPTY_STATES.cart.line}
               </p>
-              <Link href="/shop" onClick={closeCart} className="cta-primary cta--compact">
-                Shop now
+              <Link href={EMPTY_STATES.cart.door.href} onClick={closeCart} className="cta-primary cta--compact">
+                {EMPTY_STATES.cart.door.label}
               </Link>
             </div>
           ) : (
@@ -285,7 +312,7 @@ export default function CartDrawer() {
                         <button
                           type="button"
                           onClick={() => removeItem(item.variantId)}
-                          className="min-h-9 text-[13px] font-semibold underline underline-offset-2 hover:text-[color:var(--color-ink)]"
+                          className="min-h-9 text-[13px] font-semibold underline underline-offset-2 hover:text-ink"
                           style={{ color: "var(--color-ink-soft)" }}
                           aria-label={`Remove ${item.title}`}
                         >
@@ -317,17 +344,28 @@ export default function CartDrawer() {
               </span>
             </div>
 
-            {CART_NUDGE && hasOneTimeItems && (
+            {CART_NUDGE && hasShippableItems && !paused && (
               <p className="text-[13px] leading-snug mb-3" style={{ color: "var(--color-ink-soft)" }}>
                 {CART_NUDGE}
               </p>
             )}
 
+            {/* Amy's ship time (2026-11-26, m209); the product page says the same. */}
+            {hasShippableItems && (
+              <p className="text-[13px] leading-snug mb-3" style={{ color: "var(--color-ink-soft)" }}>
+                {paused ? PAUSE_CART_LINE : SHIP_TIME_LINE}
+              </p>
+            )}
+
             {/* d051 (t1076): intl pass-through pricing is deliberate; say it before
-                checkout so a ~$39 USPS first-class rate never lands as a surprise. */}
-            <p className="text-[13px] leading-snug mb-4" style={{ color: "var(--color-ink-soft)" }}>
-              International orders ship at live USPS rates by weight, shown at checkout before you pay.
-            </p>
+                checkout so a ~$39 USPS first-class rate never lands as a surprise.
+                Shop items only (t2271): Happy Mail, US and international, ships free,
+                so on a Happy Mail-only cart this line read like a surcharge. */}
+            {hasShippableItems && (
+              <p className="text-[13px] leading-snug mb-4" style={{ color: "var(--color-ink-soft)" }}>
+                International orders ship at live USPS rates by weight, shown at checkout before you pay.
+              </p>
+            )}
 
             {hasLocalItems ? (
               <div>
@@ -347,7 +385,7 @@ export default function CartDrawer() {
             <Link
               href="/shop"
               onClick={closeCart}
-              className="block mt-3 text-center text-[14px] font-semibold underline underline-offset-[3px] hover:text-[color:var(--color-ink)]"
+              className="block mt-3 text-center text-[14px] font-semibold underline underline-offset-[3px] hover:text-ink"
               style={{ color: "var(--color-ink-soft)" }}
             >
               Continue shopping

@@ -56,10 +56,6 @@ export const AFFILIATE_LISTS = [
     description:
       "The ones I made myself! Books and notebooks designed to be used hard: torn, snipped, painted, and filled with your everyday memories.",
     picks: [
-      // Glimmers & Gratitude journal: Amy asked 2026-11-04 to add it; first in
-      // the list while the November Glimmers class runs (amytangerine.com/glimmers).
-      { asin: "B0CLNXSR2G", title: "Glimmers & Gratitude Journal",
-        note: "The journal I made for my first Glimmers and Gratitude workshop in 2023. I still keep mine on my desk." },
       { asin: "B0H414S9DK", title: "Sunshine & Rainbows Traveler's Notebook",
         note: "My traveler's notebook: a colorful foundation for creativity, memories, and everyday joy." },
       { asin: "B0GVF8HP46", title: "Paper Play 3: Junk Journal Edition",
@@ -68,6 +64,11 @@ export const AFFILIATE_LISTS = [
         note: "Round two of Paper Play. More pages made to be cut up, crafted, and collaged into your projects." },
       { asin: "B0CVLG17RT", title: "Paper Play: Cut, Craft + Create",
         note: "The one that started it all. A book you're supposed to cut up! Tear out the pages and make them yours." },
+      // Glimmers & Gratitude journal: Amy asked 2026-11-04 to add it. It sat
+      // first while the November Glimmers class ran; moved 2026-12-01 to its
+      // release-date slot (2023, between Paper Play and Making Memories).
+      { asin: "B0CLNXSR2G", title: "Glimmers & Gratitude Journal",
+        note: "The journal I made for my first Glimmers and Gratitude workshop in 2023. I still keep mine on my desk." },
       { asin: "0241465699", title: "Making Memories",
         note: "My book on mindful memory keeping: journaling, scrapbooking, and finding a little calm every day." },
       { asin: "B078W7LJ13", title: "Craft a Life You Love",

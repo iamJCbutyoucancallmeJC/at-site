@@ -35,7 +35,11 @@ export type PostMeta = {
   draft?: boolean
 }
 
-export type Post = PostMeta & { body: string }
+// cover (optional, set by hand on a post that needs it): the image cards and the
+// share preview use, when the post's first body photo would crop badly there (a
+// tall book cover in a 4:3 card or a 1200x630 share). Absent on every migrated
+// post, which keep using their first body image.
+export type Post = PostMeta & { body: string; cover?: string }
 
 export const getAllPostsMeta = cache((): PostMeta[] => {
   const file = path.join(CONTENT_DIR, "_posts.json")
@@ -170,12 +174,14 @@ export function isNewPost(date: string | null, now: Date = new Date()): boolean 
 function firstBodyImage(slug: string): string | undefined {
   const post = getPostBySlug(slug)
   if (!post) return undefined
+  if (post.cover) return post.cover
   const m = post.body.match(/<img[^>]+src="([^"]+)"/)
   return m?.[1]
 }
 
-// A card's photograph: the post's first body image (re-hosted on the Shopify CDN
-// since t811). Undefined for the two feed posts with none; the card shows the logo on paper.
+// A card's photograph: the post's `cover` when it sets one, else its first body
+// image (re-hosted on the Shopify CDN since t811). Undefined for the two feed posts
+// with none; the card shows the logo on paper.
 export const getPostCover = cache((slug: string): string | undefined => firstBodyImage(slug))
 
 // "From the Journal" (Phase 4): the newest posts in the default feed, minus the

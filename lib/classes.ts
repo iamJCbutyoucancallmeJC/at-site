@@ -27,6 +27,12 @@ export type ClassDef = {
   days: number
   // A one-line promise shown above the day list.
   tagline: string
+  // "daily" (the default): one day unlocks per calendar day from startDate, each
+  // with a journal prompt (Glimmers). "library": a self-paced class moved over
+  // from Kajabi (kajabi-shutdown-plan.md section 4, t2495): every lesson is open
+  // at once, the units read "Lesson", and there is no prompt field, no Today
+  // chip and no question box (nobody is answering one for an old class).
+  format?: "daily" | "library"
   // Container videos (Bunny Stream GUIDs; scripts/bunny-upload.mjs prints them).
   // welcome plays on the class home; walkthrough is linked from "How the class works".
   welcomeVideo?: string
@@ -38,7 +44,8 @@ export type ClassDef = {
   // library, signed server-side like the class clips; nothing goes to YouTube.
   openVideo?: string
   // The public sales page for the class (app/<path>/page.tsx reads this row).
-  sales: {
+  // A library class carried over for past students has none: no page, no checkout.
+  sales?: {
     path: string // e.g. "/glimmers"
     // false = the page 404s on production until the on-sale commit flips it.
     // Preview deploys and the dev server always render it, for Amy's read.
@@ -49,6 +56,10 @@ export type ClassDef = {
     // ruled price it shows until then.
     productHandle: string
     price: number // USD
+    // The /shop lead tile and the teal header button. They show while the class is
+    // live unless this says false; the sales page itself stays up either way, so
+    // links in old emails and posts still land (see classPromoted).
+    promoted?: boolean
   }
 }
 
@@ -81,12 +92,58 @@ export const CLASSES: ClassDef[] = [
       onSaleDate: "2026-10-30", // the target once Amy says yes (10/29); was 10/26 before the hold
       productHandle: "glimmers-and-gratitude",
       price: 45,
+      promoted: false, // the November class is over: tile and header button down (JC 12/8); /glimmers stays
     },
+  },
+  {
+    // Kajabi's "A Modern Take on Brush Lettering" (course 26340, 772 members on 10/27),
+    // rebuilt from the 10/27 archive for past students (t2495). Not for sale: no
+    // product, no sales page. Access is a link minted per Kajabi member row
+    // (scripts/class-mint-link.mjs), sent with the move email (t2492). The SKU
+    // prefix is reserved in case Amy later sells it as a Shopify product.
+    slug: "brush-lettering",
+    title: "A Modern Take on Brush Lettering",
+    productIds: [],
+    skuPrefix: "CLASS-BRUSH-LETTERING",
+    startDate: "2016-01-01", // unused for a library; every lesson is open
+    days: 7,
+    format: "library",
+    tagline: "Seven lessons, about an hour of video, and the workbook. Every lesson is open; go at your own pace.",
+  },
+  {
+    // Kajabi's "Fresh Takes on Traveler's Notebooks" (course 521251, 375 members on
+    // 10/27; it promised lifetime access), rebuilt from the 10/27 archive for past
+    // students (t2496). Not for sale: no product, no sales page. Access is a link
+    // minted per student (scripts/class-mint-link.mjs fresh-takes --csv ...), sent
+    // with the move email (t2492). The SKU prefix is reserved in case Amy sells it.
+    slug: "fresh-takes",
+    title: "Fresh Takes on Traveler's Notebooks",
+    productIds: [],
+    skuPrefix: "CLASS-FRESH-TAKES",
+    startDate: "2020-01-01", // unused for a library; every lesson is open
+    days: 21,
+    format: "library",
+    tagline: "Twenty-one lessons in three modules, three hours of video, the sketches and seven printables. Every lesson is open; go at your own pace.",
   },
 ]
 
+export function isLibrary(c: ClassDef): boolean {
+  return c.format === "library"
+}
+
+// What one unit of the class is called on the page.
+export function unitLabel(c: ClassDef): "Day" | "Lesson" {
+  return isLibrary(c) ? "Lesson" : "Day"
+}
+
 export function getClass(slug: string): ClassDef | null {
   return CLASSES.find((c) => c.slug === slug) ?? null
+}
+
+// Whether the class gets the /shop lead tile and the header button: live, and not
+// taken down with `promoted: false`.
+export function classPromoted(c: ClassDef | null): boolean {
+  return !!c && !!c.sales && c.sales.live && c.sales.promoted !== false
 }
 
 // Which class (if any) a Shopify order line item unlocks.
@@ -116,6 +173,7 @@ export function allDaysOpen(): boolean {
 // Whether the class's public sales page renders here: always off production,
 // and on production only once the row says live.
 export function salesPageVisible(c: ClassDef): boolean {
+  if (!c.sales) return false
   return c.sales.live || !isProductionDeploy()
 }
 
@@ -174,7 +232,7 @@ export function unlockDate(c: ClassDef, day: number): string {
 // prompt a day in a paper journal is not a cost.
 export function isDayOpenOn(c: ClassDef, day: number, viewerDate: string): boolean {
   if (day < 1 || day > c.days) return false
-  if (allDaysOpen()) return true
+  if (isLibrary(c) || allDaysOpen()) return true
   return viewerDate >= unlockDate(c, day)
 }
 

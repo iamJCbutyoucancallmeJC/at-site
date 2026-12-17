@@ -25,7 +25,7 @@ export async function POST(request: Request) {
   }
   const c = getClass(slug)
   if (!c) return NextResponse.json({ error: "No such class." }, { status: 404 })
-  if (!salesPageVisible(c)) return NextResponse.json({ error: "This class is not open for sale yet." }, { status: 409 })
+  if (!c.sales || !salesPageVisible(c)) return NextResponse.json({ error: "This class is not open for sale yet." }, { status: 409 })
   const notYet = `Checkout opens ${formatUnlockDate(c.sales.onSaleDate)}.`
   try {
     const product = await getProductByHandle(c.sales.productHandle, "US")

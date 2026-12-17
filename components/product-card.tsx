@@ -14,9 +14,12 @@ import {
   isPreorderProduct,
   isSubscriptionProduct,
   productBadge,
+  shipsFromStudio,
   variantLabel,
   type ProductBadge,
 } from "@/lib/product-state"
+import { useShopPaused } from "@/components/shop-pause"
+import { SHOP_REOPEN_SHORT, SHOP_REOPEN_TINY, shopIsPaused } from "@/lib/shop-pause"
 
 // ProductCard v2 (design finish, Phase 2, 2026-11-10; Design System "Amy Tangerine",
 // components/ProductCard). One card for the shop grid, the homepage's New arrivals and
@@ -106,7 +109,9 @@ const CARD_CLASS =
 // .card-action (globals.css): always visible on phones and on any device that cannot
 // hover (a tablet at desktop width); hidden until hover or focus only where a pointer
 // can hover. A plain md: breakpoint would have left iPad users with no button at all.
-const ACTION_CLASS = "card-action mt-3 px-0.5 pb-1"
+// mt-auto: the button sits on the bottom of the card, so buttons line up across a row
+// whether a title runs one line or two (JC 11/27).
+const ACTION_CLASS = "card-action mt-auto pt-3 px-0.5 pb-1"
 
 export default function ProductCard({
   product,
@@ -128,6 +133,9 @@ export default function ProductCard({
   priority?: boolean
 }) {
   const { addItem, hydrated } = useCart()
+  // Holiday break (vault t2272): a thing that ships links to its page, which says when it is back.
+  const paused = useShopPaused()
+  const pausedHere = paused === true && shipsFromStudio(product)
   const [status, setStatus] = useState<"idle" | "added">("idle")
   const [first, second] = product.images.nodes
   const badge = productBadge(product)
@@ -141,6 +149,7 @@ export default function ProductCard({
 
   function add() {
     if (!hydrated || !variant) return
+    if (shopIsPaused() && shipsFromStudio(product)) return
     const label = variantLabel(variant)
     addItem(
       {
@@ -167,6 +176,17 @@ export default function ProductCard({
       >
         <span className="md:hidden">Email me</span>
         <span className="hidden md:inline">Email me when it&apos;s back</span>
+      </a>
+    )
+  } else if (pausedHere) {
+    action = (
+      <a
+        href={href}
+        className="cta-secondary cta--card"
+        onClick={() => trackEvent("product_click", { ...clickData, cta_text: "Back " + SHOP_REOPEN_SHORT })}
+      >
+        <span className="md:hidden">Back {SHOP_REOPEN_TINY}</span>
+        <span className="hidden md:inline">Back {SHOP_REOPEN_SHORT}</span>
       </a>
     )
   } else if (subscription || options || !variant) {

@@ -30,11 +30,11 @@ export default async function GiftPage() {
           <h1 className="text-4xl md:text-5xl font-bold tracking-tight leading-tight mb-5">Give six months of mailbox joy.</h1>
           <p className="text-lg leading-relaxed mb-7">An envelope from Amy each month, filled with stickers, die cuts, a note, and little surprises. Their name hand-lettered on the front.</p>
           <Image src="/images/happy-mail/gift-for-you.jpg" alt="A Happy Mail envelope lettered happy mail, for you, with the stickers, paper pieces, and note that come inside" width={800} height={800} className="rounded-2xl w-full" priority />
-          <p className="text-sm mt-3 text-[var(--color-text-secondary)]">A peek inside. Each month's envelope is different.</p>
+          <p className="text-sm mt-3 text-ink-soft">A peek inside. Each month's envelope is different.</p>
           <h2 className="text-2xl font-bold mt-9 mb-4">You give it. They make it theirs.</h2>
           <ol className="list-decimal pl-5 space-y-3 leading-relaxed">
             <li>Buy the $72 gift using your own billing details.</li>
-            <li>They receive an email with your note and a redemption link.</li>
+            <li>They get an email with your note and a link to claim it, right away or on the day you pick.</li>
             <li>They enter their own shipping address and pick the six-month plan. Their gift covers all six envelopes.</li>
           </ol>
           <p className="text-sm leading-relaxed mt-5">This gift is for US delivery. For an international gift, <a className="underline" href="mailto:help@amytangerine.com">email help@amytangerine.com</a> before ordering.</p>

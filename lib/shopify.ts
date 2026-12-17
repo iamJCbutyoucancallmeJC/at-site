@@ -8,6 +8,8 @@
  * Storefront API version: 2025-01
  */
 
+import { arrivalAttributes } from "@/lib/arrival"
+
 const SHOPIFY_DOMAIN = process.env.SHOPIFY_STORE_DOMAIN!
 const SHOPIFY_TOKEN = process.env.SHOPIFY_STOREFRONT_TOKEN!
 const API_VERSION = "2025-01"
@@ -343,6 +345,58 @@ const CART_FRAGMENT = `
   }
 `
 
+// What Shopify would charge for these lines in this country, read off a throwaway cart
+// (never handed to a buyer). This is the one way to read a SELLING PLAN's price in a
+// market currency with this storefront token: `variant.sellingPlanAllocations` needs the
+// `unauthenticated_read_selling_plans` scope, which the token does not carry (checked
+// 2026-12-05). A plan with a fixed price policy ($90 for IHM 6-month) is converted by
+// Shopify at the market's rate and rounding, so it is NOT 6 x the per-delivery variant
+// price (AU: variant 24 x 6 = 144, but the plan line prices at 139). Only the cart tells
+// the truth. Lines come back in merchandise order; a line Shopify dropped (a variant not
+// sold in that market) is simply absent. Costs ~1 Storefront call; cache per country.
+export type PricedLine = { variantId: string; price: ShopifyPrice }
+
+export async function priceLinesInCountry(
+  country: string,
+  lines: { variantId: string; sellingPlanId?: string }[],
+): Promise<PricedLine[]> {
+  const query = `
+    mutation PriceLines($country: CountryCode!, $input: CartInput!) @inContext(country: $country) {
+      cartCreate(input: $input) {
+        cart {
+          lines(first: 10) {
+            nodes {
+              quantity
+              merchandise { ... on ProductVariant { id } }
+              cost { totalAmount { amount currencyCode } }
+            }
+          }
+        }
+        userErrors { field message }
+      }
+    }
+  `
+  type Line = { quantity: number; merchandise: { id: string }; cost: { totalAmount: ShopifyPrice } }
+  const data = await shopifyFetch<{ cartCreate: { cart: { lines: { nodes: Line[] } } | null; userErrors: { message: string }[] } }>(query, {
+    country,
+    input: {
+      buyerIdentity: { countryCode: country },
+      lines: lines.map((l) => ({
+        merchandiseId: l.variantId,
+        quantity: 1,
+        ...(l.sellingPlanId ? { sellingPlanId: l.sellingPlanId } : {}),
+      })),
+    },
+  })
+  const cart = data.cartCreate.cart
+  if (!cart || data.cartCreate.userErrors.length) {
+    throw new Error(`priceLinesInCountry(${country}): ${data.cartCreate.userErrors.map((e) => e.message).join("; ") || "no cart"}`)
+  }
+  return cart.lines.nodes
+    .filter((l) => l.quantity === 1)
+    .map((l) => ({ variantId: l.merchandise.id, price: l.cost.totalAmount }))
+}
+
 // Cart attributes ride through every checkout path (Shop Pay, card, etc.) and
 // land on the order as note_attributes, where the orders/create webhook reads
 // them to fire a server-side GA4 purchase event with the right session. This is
@@ -362,7 +416,7 @@ export async function createGiftCart(variantId: string, attributes: CartAttribut
     }
   `
   const data = await shopifyFetch<{ cartCreate: { cart: ShopifyCart | null; userErrors: { message: string }[] } }>(query, {
-    input: { lines: [{ merchandiseId: variantId, quantity: 1, attributes }] },
+    input: { lines: [{ merchandiseId: variantId, quantity: 1, attributes }], attributes: await arrivalAttributes() },
   })
   if (data.cartCreate.userErrors.length || !data.cartCreate.cart || data.cartCreate.cart.lines.nodes.length !== 1) {
     throw new Error("Gift cart creation failed")
@@ -397,8 +451,14 @@ export async function createCart(attributes?: CartAttribute[]): Promise<ShopifyC
   const nonce: CartAttribute = { key: "_checkout_nonce", value: crypto.randomUUID() }
 
   // Drop empty-valued attributes; Shopify rejects empty-string attribute values.
-  const attrs = [...(attributes ?? []), nonce].filter((a) => a.value)
+  // Where the visitor first came from (lib/arrival.ts), so the order carries its
+  // own source. Caller-supplied keys win on a clash.
+  const arrival = (await arrivalAttributes()).filter((x) => !(attributes ?? []).some((a) => a.key === x.key))
+  const attrs = [...(attributes ?? []), ...arrival, nonce].filter((a) => a.value)
   const input = attrs.length ? { attributes: attrs } : undefined
+  if (process.env.NODE_ENV === "development") {
+    console.log("[cart] attributes", attrs.filter((x) => x.key !== "_checkout_nonce"))
+  }
 
   const data = await shopifyFetch<{ cartCreate: { cart: ShopifyCart } }>(query, { input })
   return data.cartCreate.cart
@@ -425,6 +485,73 @@ export async function addToCart(cartId: string, variantId: string, quantity = 1,
     lines: [line],
   })
   return data.cartLinesAdd.cart
+}
+
+// Make an existing cart hold exactly `items`, so a second tap on Checkout reuses
+// the cart (and so the Shopify checkout) the first tap made instead of minting a
+// second one. Opening weekend 11/28: every tap built a new cart, the first
+// checkout was left open with the buyer's email on it, and Shopify's reminder
+// chased it after she had paid (order #4422, a duplicate of #4344). Returns null
+// when the cart can't be reused (completed, expired, or any error) so the caller
+// falls back to a fresh cart; a reused cart must never block a checkout.
+export async function replaceCartLines(
+  cartId: string,
+  items: { variantId: string; quantity: number; sellingPlanId?: string }[],
+): Promise<ShopifyCart | null> {
+  try {
+    const existing = await getCart(cartId)
+    if (!existing) return null
+
+    if (existing.lines.nodes.length) {
+      const removeQuery = `
+        mutation ClearCartLines($cartId: ID!, $lineIds: [ID!]!) {
+          cartLinesRemove(cartId: $cartId, lineIds: $lineIds) {
+            cart { id }
+            userErrors { message }
+          }
+        }
+      `
+      const removed = await shopifyFetch<{
+        cartLinesRemove: { cart: { id: string } | null; userErrors: { message: string }[] }
+      }>(removeQuery, { cartId, lineIds: existing.lines.nodes.map((l) => l.id) })
+      if (!removed.cartLinesRemove.cart || removed.cartLinesRemove.userErrors.length) return null
+    }
+
+    const addQuery = `
+      ${IMAGE_FRAGMENT}
+      ${PRICE_FRAGMENT}
+      ${CART_FRAGMENT}
+
+      mutation RefillCartLines($cartId: ID!, $lines: [CartLineInput!]!) {
+        cartLinesAdd(cartId: $cartId, lines: $lines) {
+          cart { ...CartFragment }
+          userErrors { message }
+        }
+      }
+    `
+    const lines = items.map((i) => ({
+      merchandiseId: i.variantId,
+      quantity: i.quantity,
+      ...(i.sellingPlanId ? { sellingPlanId: i.sellingPlanId } : {}),
+    }))
+    const added = await shopifyFetch<{
+      cartLinesAdd: { cart: ShopifyCart | null; userErrors: { message: string }[] }
+    }>(addQuery, { cartId, lines })
+    const cart = added.cartLinesAdd.cart
+    if (!cart || added.cartLinesAdd.userErrors.length) return null
+
+    // The reused cart must match the drawer exactly, or we hand over a new one.
+    const want = new Map<string, number>()
+    for (const i of items) want.set(i.variantId, (want.get(i.variantId) ?? 0) + i.quantity)
+    const got = new Map<string, number>()
+    for (const l of cart.lines.nodes) got.set(l.merchandise.id, (got.get(l.merchandise.id) ?? 0) + l.quantity)
+    if (want.size !== got.size) return null
+    for (const [id, qty] of want) if (got.get(id) !== qty) return null
+    return cart
+  } catch (err) {
+    console.warn("[cart reuse] falling back to a new cart:", err)
+    return null
+  }
 }
 
 // Apply discount code(s) to a cart (Storefront cartDiscountCodesUpdate). The

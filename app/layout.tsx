@@ -7,6 +7,7 @@ import Nav from "@/components/nav"
 import Footer from "@/components/footer"
 import CartDrawer from "@/components/cart-drawer"
 import KlaviyoOnsite from "@/components/klaviyo-onsite"
+import { ArrivalStamp } from "@/components/arrival-stamp"
 import { CartProvider } from "@/context/cart"
 import "./globals.css"
 
@@ -74,6 +75,7 @@ export default function RootLayout({
           <Footer />
           <CartDrawer />
         </CartProvider>
+        <ArrivalStamp />
         <Analytics />
       </body>
     </html>

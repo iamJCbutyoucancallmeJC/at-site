@@ -24,10 +24,9 @@
   --color-teal-ink: #00787C;
   --color-orange-tint: #FFEEDD;
   --color-teal-tint: #E3F5F5;
-  /* text-primary / text-secondary are kept as names (every component uses them)
-     and now point at the warm neutrals. Delete the two names in Phase 5. */
-  --color-text-primary: #1F1A17;
-  --color-text-secondary: #6B6560;
+  /* Form errors (Phase 5, 2026-11-20): one red, 5.4:1 on white. Was two hand-typed
+     hexes (#c0392b, #b00020) across nine forms. */
+  --color-error: #C0392B;
 
   /* Shadows: flat at rest; lift on hover, and the one orange glow (the CTA). */
   --shadow-lift: 0 1px 2px rgba(31, 26, 23, 0.06), 0 12px 28px -12px rgba(31, 26, 23, 0.22);
@@ -43,7 +42,7 @@ html {
 
 body {
   background-color: var(--color-white);
-  color: var(--color-text-primary);
+  color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
@@ -54,49 +53,10 @@ body {
   outline-offset: 2px;
 }
 
-/* Phase 0 safety net: an orange or teal FILL that still sets white text reads in
-   ink until its component is touched (white on orange is 2.4:1, ink is 7.2:1).
-   Matches React's rendered style attribute for background / backgroundColor.
-   Elements whose own color is orange (links, eyebrows) are not matched. */
-/* React serialises style={{ background: "var(--color-orange)" }} WITHOUT the
-   space ("background:var(--color-orange)"), so both spellings are matched
-   (found on the 2026-10-25 preview walk: every spaced-only selector missed). */
-[style*="background: var(--color-orange)"],
-[style*="background:var(--color-orange)"],
-[style*="background-color: var(--color-orange)"],
-[style*="background-color:var(--color-orange)"],
-[style*="background: var(--color-teal)"],
-[style*="background:var(--color-teal)"],
-[style*="background-color: var(--color-teal)"],
-[style*="background-color:var(--color-teal)"] {
-  color: var(--color-ink);
-}
-[style*="background: var(--color-orange)"] .text-white,
-[style*="background:var(--color-orange)"] .text-white,
-[style*="background-color: var(--color-orange)"] .text-white,
-[style*="background-color:var(--color-orange)"] .text-white,
-[style*="background: var(--color-teal)"] .text-white,
-[style*="background:var(--color-teal)"] .text-white,
-[style*="background-color: var(--color-teal)"] .text-white,
-[style*="background-color:var(--color-teal)"] .text-white,
-[style*="background: var(--color-orange)"].text-white,
-[style*="background:var(--color-orange)"].text-white,
-[style*="background-color: var(--color-orange)"].text-white,
-[style*="background-color:var(--color-orange)"].text-white,
-[style*="background: var(--color-teal)"].text-white,
-[style*="background:var(--color-teal)"].text-white,
-[style*="background-color: var(--color-teal)"].text-white,
-[style*="background-color:var(--color-teal)"].text-white,
-[style*="background: var(--color-orange)"] [class*="text-white/"],
-[style*="background:var(--color-orange)"] [class*="text-white/"],
-[style*="background-color: var(--color-orange)"] [class*="text-white/"],
-[style*="background-color:var(--color-orange)"] [class*="text-white/"],
-[style*="background: var(--color-teal)"] [class*="text-white/"],
-[style*="background:var(--color-teal)"] [class*="text-white/"],
-[style*="background-color: var(--color-teal)"] [class*="text-white/"],
-[style*="background-color:var(--color-teal)"] [class*="text-white/"] {
-  color: var(--color-ink);
-}
+/* The Phase 0 safety net (an attribute selector that re-lettered any orange or
+   teal fill in ink) was deleted in Phase 5, 2026-11-20: every fill has been
+   touched by hand and site-qa's tripwire now fails a build that sets white text
+   on an orange or teal fill. */
 
 /* Product description HTML (rendered from Shopify descriptionHtml).
    Tailwind v4 resets list styles, so re-establish bullets + spacing here. */
@@ -125,7 +85,7 @@ body {
 }
 .product-description strong {
   font-weight: 600;
-  color: var(--color-text-primary);
+  color: var(--color-ink);
 }
 .product-description a {
   color: var(--color-orange-ink);
@@ -142,7 +102,7 @@ body {
 }
 .product-description h3 {
   font-weight: 600;
-  color: var(--color-text-primary);
+  color: var(--color-ink);
   margin: 0;
 }
 
@@ -215,8 +175,6 @@ body {
    `cta-primary` and keep only layout utilities (w-full, md:w-auto) beside it; no
    inline background, or the hover state is lost. Variants:
    - cta-primary--outline: the unpicked plan in a pair (Happy Mail monthly).
-   - cta-primary--ink: black text on orange (the class Join button's contrast
-     choice); its disabled state is grey, meaning "not on sale yet".
    Unlayered on purpose so it beats Tailwind utilities. */
 .cta-primary,
 .blog-body a.blog-button {
@@ -262,12 +220,6 @@ body {
   background: var(--color-orange-light);
   color: var(--color-ink);
   box-shadow: inset 0 0 0 2px var(--color-ink);
-}
-/* --ink is now the default (above); the variant keeps its grey disabled state. */
-.cta-primary--ink:disabled {
-  background: var(--color-paper);
-  color: var(--color-ink-soft);
-  opacity: 1;
 }
 
 /* The button family (design finish, Phase 1, 2026-10-28). Three classes and no
@@ -449,14 +401,143 @@ input:focus-visible + .option-chip {
   margin: 2rem 0;
 }
 
+/* ── Designed post blocks (2026-12-15, t2469) ──
+   Opt-in classes for a hand-built post that should read like one of Amy's own
+   pages: the Shop My Faves spotlight (Amy's photos and words on a warm ground),
+   the class pages' eyebrow and pill button, the Happy Mail quote cards. No
+   migrated post carries these classes, so nothing else on the blog changes.
+   First used by /blog/a-year-of-crafting-joy.
+   - .post-book: the product up top on a paper card, a pair of images (the cover
+     and a page from inside, same height) over the words and the button. On a
+     desktop it widens past the 42rem reading column, like a page hero.
+   - .post-pullquote: a quote card on paper with a big tangerine quote mark.
+   - .post-closer / .post-fineprint: the closing line, and the small print.
+   - .post-designed: the wrapper such a post's body sits in. It sets the space
+     between paragraphs, which the plain body rules lose (`.blog-body p` zeroes the
+     margin `> * + *` gives). Kept first so the blocks below override it. */
+.blog-body .post-designed > * + * {
+  margin-top: 1.25rem;
+}
+.blog-body .post-designed > .post-book + * {
+  margin-top: 2.5rem;
+}
+.blog-body .post-book {
+  padding: 1.5rem 1.25rem 2rem;
+  border-radius: 1rem;
+  background: var(--color-paper);
+}
+@media (min-width: 48rem) {
+  .blog-body .post-book { padding: 2.75rem; }
+}
+@media (min-width: 64rem) {
+  .blog-body .post-book {
+    margin-left: -7rem;
+    margin-right: -7rem;
+    padding: 3rem 3.5rem;
+  }
+}
+/* The pair: the cover and a page from inside, side by side at the same height.
+   Flex ratios follow the images' shapes (2:3 cover, 1:1 page), so the heights match
+   at every width. */
+.blog-body .post-book__pair {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  max-width: 40rem;
+  margin: 0 auto;
+}
+@media (min-width: 48rem) {
+  .blog-body .post-book__pair { gap: 1.25rem; }
+}
+.blog-body .post-book__cover { display: block; flex: 2 1 0; min-width: 0; }
+.blog-body .post-book__page { flex: 3 1 0; min-width: 0; margin: 0; }
+.blog-body .post-book__cover img,
+.blog-body .post-book__page img {
+  width: 100%;
+  margin: 0;
+  /* Objects, not photos: near-square corners and a shadow that lifts them off the paper. */
+  border-radius: 0.25rem;
+  box-shadow: 0 2px 4px rgba(31, 26, 23, 0.08), 0 24px 40px -18px rgba(31, 26, 23, 0.5);
+}
+.blog-body .post-book__cover img { transition: transform 150ms ease; }
+.blog-body .post-book__cover:hover img { transform: translateY(-3px); }
+.blog-body .post-book__text {
+  max-width: 40rem;
+  margin: 2rem auto 0;
+}
+.blog-body .post-book__text > * + * { margin-top: 1rem; }
+.blog-body .post-book__eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-orange-ink);
+}
+.blog-body .post-book__lead {
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+.blog-body .post-book a.blog-button { margin: 1.75rem auto 0; }
+@media (min-width: 48rem) {
+  .blog-body .post-book a.blog-button { margin: 1.75rem 0 0; }
+}
+.blog-body blockquote.post-pullquote {
+  position: relative;
+  margin: 1.25rem 0 0;
+  padding: 2.75rem 1.5rem 1.75rem;
+  border-left: 0;
+  border-radius: 1rem;
+  background: var(--color-paper);
+  font-style: normal;
+  font-size: 1.1875rem;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+}
+.blog-body blockquote.post-pullquote::before {
+  content: "\201C";
+  position: absolute;
+  top: 0.4rem;
+  left: 1.25rem;
+  font-size: 4rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-orange);
+}
+@media (min-width: 48rem) {
+  .blog-body blockquote.post-pullquote {
+    padding: 3rem 2.5rem 2.25rem;
+    font-size: 1.3125rem;
+  }
+  .blog-body blockquote.post-pullquote::before { left: 2.25rem; }
+}
+.blog-body .post-closer {
+  margin-top: 3rem;
+  text-align: center;
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+}
+@media (min-width: 48rem) {
+  .blog-body .post-closer { font-size: 2rem; }
+}
+.blog-body .post-fineprint {
+  text-align: center;
+  font-size: 13px;
+  color: var(--color-ink-soft);
+}
+
 /* /changelog (t1356, 2026-09-05): the network's design-changelog pattern in Amy's
    palette. Component + CSS are vendored copies under components/changelog/ (source:
    the vault's changelog-shared); only the tokens below are this site's. Unlisted
    until Amy's yes: see app/changelog/page.tsx. */
 .at-log {
   --log-bg: var(--color-white);
-  --log-text: var(--color-text-primary);
-  --log-dim: var(--color-text-secondary);
+  --log-text: var(--color-ink);
+  --log-dim: var(--color-ink-soft);
   --log-faint: #8a8a8a;
   --log-pop: var(--color-orange-ink);
 }

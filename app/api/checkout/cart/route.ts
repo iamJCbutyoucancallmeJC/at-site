@@ -5,7 +5,7 @@
 // cart on the former. See t621 (FNF Heidi 2026-05-24 cart-doesn't-clear bug).
 
 import { NextResponse } from "next/server"
-import { createCart, addToCart, extractCartToken } from "@/lib/shopify"
+import { createCart, addToCart, extractCartToken, replaceCartLines } from "@/lib/shopify"
 import { hmIsClosed, hmCapVariantGids } from "@/lib/happy-mail-content"
 import { GIFT_VARIANT } from "@/lib/gift"
 
@@ -13,9 +13,11 @@ const RETURN_BASE = "https://amytangerine.com/thank-you"
 
 export async function POST(request: Request) {
   try {
-    const { items, gaClientId } = await request.json() as {
+    const { items, gaClientId, reuseCartId } = await request.json() as {
       items: { variantId: string; quantity: number; sellingPlanId?: string }[]
       gaClientId?: string
+      // The Shopify cart this browser's last Checkout tap made, if any.
+      reuseCartId?: string
     }
 
     if (!Array.isArray(items) || items.length === 0) {
@@ -47,10 +49,18 @@ export async function POST(request: Request) {
       ? [{ key: "_ga_client_id", value: gaClientId }]
       : undefined
 
-    const cart = await createCart(attributes)
-    let updated = cart
-    for (const item of items) {
-      updated = await addToCart(updated.id, item.variantId, item.quantity, item.sellingPlanId)
+    // A second tap on Checkout (back from Shopify, changed the cart, tapped again)
+    // reuses the first tap's cart so only one Shopify checkout exists per buyer.
+    // A new cart per tap left the first checkout open and Shopify's reminder email
+    // chased it after the order was paid (11/28, #4344 then duplicate #4422).
+    // replaceCartLines returns null for a paid, expired or unreadable cart.
+    const reusable = typeof reuseCartId === "string" && /^gid:\/\/shopify\/Cart\/[\w-]+\?key=[\w-]+$/.test(reuseCartId)
+    let updated = reusable ? await replaceCartLines(reuseCartId, items) : null
+    if (!updated) {
+      updated = await createCart(attributes)
+      for (const item of items) {
+        updated = await addToCart(updated.id, item.variantId, item.quantity, item.sellingPlanId)
+      }
     }
 
     const cartToken = extractCartToken(updated.id)
@@ -66,7 +76,7 @@ export async function POST(request: Request) {
       ? `${updated.checkoutUrl}&return_to=${encodeURIComponent(returnUrl)}`
       : `${updated.checkoutUrl}?return_to=${encodeURIComponent(returnUrl)}`
 
-    return NextResponse.json({ checkoutUrl, cartToken })
+    return NextResponse.json({ checkoutUrl, cartToken, cartId: updated.id })
   } catch (err) {
     console.error("[cart checkout]", err)
     return NextResponse.json({ error: "Checkout unavailable" }, { status: 500 })

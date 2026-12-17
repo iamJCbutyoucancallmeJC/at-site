@@ -1,6 +1,6 @@
 // Server-side Klaviyo subscribe (t1092). One implementation for every capture
 // surface: /api/klaviyo/subscribe (inline blocks, /join, the YouTube landing)
-// and /api/newsletter (the homepage form, which posted to Kajabi until 9/6).
+// and /api/newsletter (the homepage form) and /api/waitlist (events + Japan).
 //
 // Uses Klaviyo's CLIENT subscription endpoint: public company id only, never
 // the private key. The endpoint REQUIRES a list relationship, so both env
@@ -26,6 +26,7 @@ export type KlaviyoSubscribeResult =
 // alongside signup_source. Properties, not list membership, carry the meaning.
 export type KlaviyoSubscribeExtras = {
   firstName?: string
+  lastName?: string
   properties?: Record<string, string | number | boolean>
 }
 
@@ -39,6 +40,7 @@ export async function klaviyoSubscribe(
   if (!COMPANY_ID || !list) return { ok: false, status: 0, detail: "not configured" }
   const signupSource = (source || "at-site").slice(0, 64)
   const firstName = extras.firstName?.trim().slice(0, 64)
+  const lastName = extras.lastName?.trim().slice(0, 64)
   const body = {
     data: {
       type: "subscription",
@@ -50,6 +52,7 @@ export async function klaviyoSubscribe(
             attributes: {
               email,
               ...(firstName ? { first_name: firstName } : {}),
+              ...(lastName ? { last_name: lastName } : {}),
               properties: { ...(extras.properties ?? {}), signup_source: signupSource },
               subscriptions: { email: { marketing: { consent: "SUBSCRIBED" } } },
             },

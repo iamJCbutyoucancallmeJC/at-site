@@ -65,6 +65,7 @@ export const HM_BOX_CONTENTS = [
 // product-render image here: the point is what actually went out.
 export type HmEnvelope = { month: string; img: string; caption?: string }
 export const HM_RECENT_ENVELOPES: HmEnvelope[] = [
+  { month: "November 2026", img: "/images/happy-mail/envelopes/2026-11.jpg" },
   { month: "July 2026", img: "/images/happy-mail/envelopes/2026-07.jpg" },
   { month: "April 2026", img: "/images/happy-mail/envelopes/2026-04.jpg" },
   { month: "March 2026", img: "/images/happy-mail/envelopes/2026-03.jpg" },
@@ -228,15 +229,16 @@ export const HM_FAQ_ITEMS = [
     // PDP that 404s for US readers). Intl buyers subscribe there; US gifters email help@.
     // [t1076/d051] Shop-orders sentence added 2026-08-12 via the t658 process:
     // staged as a veto line in fall-2026-plan-for-amy.md, Amy blessed 8/12.
-    a: `Yes. If you live in Canada, the UK, or Australia, you can subscribe to International Happy Mail at $16/mo USD (shown in your local currency at checkout). The price reflects international postage. If you're in the US and want to send Happy Mail to someone abroad, email help@amytangerine.com and we'll arrange an international gift. Shop orders (everything besides Happy Mail) ship internationally at actual USPS rates by weight, shown at checkout before you pay.`,
+    a: `Yes. If you live in Australia, Austria, Belgium, Canada, Denmark, Finland, France, Hong Kong, Ireland, Israel, Japan, Mexico, the Netherlands, New Zealand, Norway, Singapore, Sweden, Switzerland, or the UK, you can subscribe to International Happy Mail at $16/mo USD (shown in your local currency at checkout where we can). The price reflects international postage. If you're in the US and want to send Happy Mail to someone abroad, email help@amytangerine.com and we'll arrange an international gift. Shop orders (everything besides Happy Mail) ship to Canada, the UK, and Australia at actual USPS rates by weight, shown at checkout before you pay.`,
     link: { href: "/happy-mail-international", label: "International Happy Mail →" },
   },
 ]
 
 // ── International Happy Mail (IHM) ─────────────────────────────────────────────
-// IHM is a SEPARATE Shopify product (handle happy-mail-international), monthly-only
-// ($16 USD, shown in local currency via Shopify Markets). No 6-month intl tier exists.
-// Scoped to the International market (CA/AU/GB) only; a US visitor can VIEW this page
+// IHM is a SEPARATE Shopify product (handle happy-mail-international): monthly ($16 USD)
+// plus the 6-month tier below, both shown in local currency via Shopify Markets, on the
+// page as well as at checkout (lib/display-price.ts ihmPricing, 2026-12-05).
+// Scoped to the international markets only; a US visitor can VIEW this page
 // but cannot purchase (the cart drops the intl variant), so the page cross-links US
 // readers to /happy-mail. See Website Redesign/ihm-gift-intl-options-2026-05-30.md.
 
@@ -247,6 +249,11 @@ export const IHM_SELLING_PLAN =
 
 // $16 USD base; Shopify Markets presents local currency at checkout (CA$23 / AU$23 / £13).
 export const IHM_PRICE_USD = 16
+
+// Display list of IHM countries for copy, alphabetical (t2196, 2026-11-19). Keep in step
+// with IHM_COUNTRIES in lib/geo.ts (that one is server-only; this one is safe in client code).
+export const IHM_COUNTRY_LIST =
+  "Australia, Austria, Belgium, Canada, Denmark, Finland, France, Hong Kong, Ireland, Israel, Japan, Mexico, the Netherlands, New Zealand, Norway, Singapore, Sweden, Switzerland, and the UK"
 
 // ── IHM 6-Month tier (BUILT + LIVE 2026-06-01) ────────────────────────────────────
 // $90 6-month ("Save $6" vs $16 x 6 = $96), mirroring US "$6 off" shape.
@@ -291,7 +298,7 @@ export const IHM_TESTIMONIALS = HM_TESTIMONIALS
 export const IHM_FAQ_ITEMS = [
   {
     q: "Where do you ship, and how much is it?",
-    a: `International Happy Mail goes to Canada, the UK, and Australia. It's $${IHM_PRICE_USD}/mo USD, shown in your local currency at checkout (about CA$23, AU$23, or £13 with current exchange rates). International postage is already included — there's no separate shipping charge. This is our "first in your market" pricing: subscribe now and lock in $${IHM_PRICE_USD}/mo for as long as you stay subscribed.`,
+    a: `International Happy Mail goes to Australia, Austria, Belgium, Canada, Denmark, Finland, France, Hong Kong, Ireland, Israel, Japan, Mexico, the Netherlands, New Zealand, Norway, Singapore, Sweden, Switzerland, and the UK. It's $${IHM_PRICE_USD}/mo USD, and most countries see it in their own currency on this page and at checkout. International postage is already included — there's no separate shipping charge. This is our "first in your market" pricing: subscribe now and lock in $${IHM_PRICE_USD}/mo for as long as you stay subscribed.`,
   },
   {
     q: "How is this different from US Happy Mail?",
@@ -300,12 +307,15 @@ export const IHM_FAQ_ITEMS = [
   },
   {
     q: "Is there a 6-month option?",
-    // 6-month intl tier LIVE 2026-06-01. $90 = "save $6" vs $16 x 6 = $96.
-    a: `Yes! The 6-Month plan is $${IHM_PRICE_6MONTH_USD} (shown in your local currency at checkout) — that's $6 off versus paying monthly. You're billed once every six months, postage included, and it auto-renews so you don't have to think about it. Same envelope every month either way.`,
+    // 6-month intl tier LIVE 2026-06-01. $90 = "save $6" vs $16 x 6 = $96 in USD.
+    // Currency-neutral here; the page swaps in the visitor's own figures through
+    // ihmFaqWithPricing below (2026-12-05), so this never names a USD price next to
+    // a localized card.
+    a: "Yes! The 6-Month plan is six months billed once up front, at the price shown above in your currency, and it costs less than paying month by month. Postage is included, and it auto-renews so you don't have to think about it. Same envelope every month either way.",
   },
   {
     q: "When does it ship?",
-    a: "Around the 15th of each month. It travels as international letter mail, so allow a little extra time — it usually arrives within two to three weeks depending on your country's post.",
+    a: "Around the 15th of each month. It travels as a stamped international letter, so there's no tracking. It usually arrives within four weeks, and some countries take longer.",
   },
   {
     q: "Which month will my first envelope be?",
@@ -319,7 +329,7 @@ export const IHM_FAQ_ITEMS = [
     q: "Can I send it as a gift?",
     // The native $72 gift is US-only. Retire the old second-plan-on-giver advice
     // internationally too; support must arrange a separate recipient account.
-    a: "For a gift to Canada, the UK, or Australia, email help@amytangerine.com before ordering so we can arrange it under your recipient's own email and address. The $72 six-month gift on our gift page is for US delivery.",
+    a: "For a gift to any country we ship to, email help@amytangerine.com before ordering so we can arrange it under your recipient's own email and address. The $72 six-month gift on our gift page is for US delivery.",
     link: { href: "/gift", label: "About Happy Mail gifts" },
   },
   {
@@ -329,12 +339,12 @@ export const IHM_FAQ_ITEMS = [
   {
     q: "What if my mail doesn't arrive?",
     // Wider window than US (intl transit is slower).
-    a: "International mail can take longer. If you haven't received your envelope within four weeks of the ship date, email help@amytangerine.com and we'll sort it out.",
+    a: "International mail can take longer. If you haven't received your envelope within six weeks of the ship date, email help@amytangerine.com and we'll sort it out.",
   },
   {
     q: "Are there any customs fees?",
     // Honest: low-value letter mail is below de-minimis in CA/AU/GB, but say it plainly.
-    a: "For Canada, the UK, and Australia, Happy Mail is small, low-value letter mail and almost never triggers customs charges. If your country's post ever asks for a small import fee, reach out to help@amytangerine.com and we'll help.",
+    a: "Happy Mail travels as a small, low-value letter. Some countries' posts charge import tax or a handling fee on mail from abroad; that charge is set by your post, not by us. If one ever comes up, write to help@amytangerine.com and we'll help.",
   },
   {
     q: "Want US Happy Mail instead?",
@@ -387,6 +397,26 @@ export const HM_CLOSED_BODY =
   "Leave your email and we'll tell you the moment Happy Mail opens again on October 16. Your first envelope will be November's."
 export const HM_CLOSED_FAQ_ANSWER =
   "October is full: every October envelope is spoken for. Happy Mail opens again on October 16, and anyone who subscribes then gets November's envelope first. Leave your email above and we'll tell you the moment it reopens."
+
+// The IHM "Is there a 6-month option?" answer with the visitor's own figures filled in
+// (2026-12-05, after J.A. Menzies read a USD "$90 / $6 off" next to an AU$25 monthly price
+// as a $60 saving). `sixMonth` and `saving` are already-formatted labels in the currency
+// the cards show ("AU$144", "AU$6"); a null saving drops the "off" clause rather than
+// claiming one. Render-time only: IHM_FAQ_ITEMS itself stays currency-neutral.
+export function ihmFaqWithPricing<T extends { q: string; a: string }>(
+  items: T[],
+  p: { sixMonth: string; saving: string | null },
+): T[] {
+  const offClause = p.saving ? ` — that's ${p.saving} off versus paying monthly for six months` : ""
+  return items.map((it) =>
+    it.q === "Is there a 6-month option?"
+      ? {
+          ...it,
+          a: `Yes! The 6-Month plan is ${p.sixMonth}${offClause}. You're billed once every six months, postage included, and it auto-renews so you don't have to think about it. Same envelope every month either way.`,
+        }
+      : it,
+  )
+}
 
 // Swap the first-envelope FAQ answer while closed. The FAQ_ITEMS arrays above are
 // t658-locked policy copy; this leaves them untouched and only changes the render.

@@ -2,7 +2,7 @@
 // Under the class path so the class cookie (scoped to /classes/<slug>) is sent.
 
 import { NextResponse } from "next/server"
-import { getClass } from "@/lib/classes"
+import { getClass, isLibrary } from "@/lib/classes"
 import { getClassClaim } from "@/lib/class-session"
 import { addQuestion, QUESTION_MAX_CHARS } from "@/lib/class-questions"
 import { dbConfigured } from "@/lib/db"
@@ -11,7 +11,9 @@ export const dynamic = "force-dynamic"
 
 export async function POST(req: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  if (!getClass(slug)) return NextResponse.json({ error: "no such class" }, { status: 404 })
+  // A library class (Kajabi move, t2495) has no question box and no saved lines.
+  const cls = getClass(slug)
+  if (!cls || isLibrary(cls)) return NextResponse.json({ error: "no such class" }, { status: 404 })
   const claim = await getClassClaim(slug)
   if (!claim) return NextResponse.json({ error: "not in class" }, { status: 401 })
   if (!dbConfigured()) return NextResponse.json({ error: "unavailable" }, { status: 503 })
