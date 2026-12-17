@@ -57,7 +57,7 @@ export default async function ClassDayPage({ params }: { params: Promise<{ slug:
     const lesson = getClassDay(slug, n)
     if (!lesson) notFound()
     const videos = await Promise.all(
-      (lesson.demo ? [lesson.demo].flat() : []).map(async (d) => ({ ...d, src: await playbackSource(d.id) })),
+      (lesson.demo ? [lesson.demo].flat() : []).map(async (d) => ({ ...d, src: await playbackSource(d.id, undefined, d.mp4) })),
     )
     return (
       <main className="max-w-3xl mx-auto px-6 pt-12 pb-24">
@@ -189,7 +189,7 @@ export default async function ClassDayPage({ params }: { params: Promise<{ slug:
   const src = day?.video ? await playbackSource(day.video.id) : null
   const photos = day?.photo ? [day.photo].flat() : []
   const demos = await Promise.all(
-    (day?.demo ? [day.demo].flat() : []).map(async (d) => ({ ...d, src: await playbackSource(d.id) })),
+    (day?.demo ? [day.demo].flat() : []).map(async (d) => ({ ...d, src: await playbackSource(d.id, undefined, d.mp4) })),
   )
   // Every daily-class day carries a prompt; the fallback only satisfies the type.
   const prompt = day?.prompt ?? { key: `d${String(n).padStart(2, "0")}`, steps: [] as string[], quoteBack: undefined as string | undefined }

@@ -6,6 +6,7 @@ import Link from "next/link"
 import { notFound, redirect } from "next/navigation"
 import PageEngagementTracker from "@/components/page-engagement-tracker"
 import FreeClassLanding from "@/components/class/free-class-landing"
+import ClassLocked from "@/components/class/class-locked"
 import { getClass, isDayOpenOn, unlockDate, formatUnlockDate, isLibrary, unitLabel } from "@/lib/classes"
 import { viewerDate } from "@/lib/class-viewer"
 import { getClassClaim } from "@/lib/class-session"
@@ -57,26 +58,9 @@ export default async function ClassHome({
 
   if (!claim) {
     return (
-      <main className="max-w-xl mx-auto px-6 pt-16 pb-24 text-center">
+      <main>
         <PageEngagementTracker page={`class-${slug}-locked`} />
-        <p className="text-[12px] uppercase tracking-[0.2em] font-semibold mb-4" style={{ color: "var(--color-orange-ink)" }}>
-          {c.title}
-        </p>
-        <h1 className="text-[28px] md:text-[34px] font-bold mb-4" style={{ color: "var(--color-ink)" }}>
-          {sp.locked ? "That link didn't work" : "This page is for the class"}
-        </h1>
-        <p className="text-[15px] leading-relaxed mb-6" style={{ color: "var(--color-ink-soft)" }}>
-          {library
-            ? "Your class link is in the email Amy sent when this class moved here from the old course site. Open that link and this page unlocks on this device. It works on as many devices as you like, and it never expires."
-            : "Your class link is in the email you got when you signed up. Open that link and this page unlocks on this device. It works on as many devices as you like, and it never expires."}
-        </p>
-        <p className="text-[14px] leading-relaxed" style={{ color: "var(--color-ink-soft)" }}>
-          Can&apos;t find it? Write to{" "}
-          <a href="mailto:help@amytangerine.com" className="underline underline-offset-2" style={{ color: "var(--color-orange-ink)" }}>
-            help@amytangerine.com
-          </a>{" "}
-          with {library ? "the email you took the class with" : "the email you ordered with"} and we&apos;ll send it again.
-        </p>
+        <ClassLocked c={c} failed={!!sp.locked} />
       </main>
     )
   }

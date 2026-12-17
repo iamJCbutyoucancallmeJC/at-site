@@ -45,7 +45,10 @@ export type LessonBlock =
   | { img: string; alt: string }
 
 export type ClassVideo = { id: string; cues?: Cue[] }
-export type ClassDemo = { id: string; caption: string }
+// mp4: the size of the MP4 fallback that browsers without MSE (iPhone Safari) play,
+// when 720p does not exist: Bunny makes no rendition above the source, so a 528p
+// upload (The Creative Life: Documented chapters 3 to 5, t2497) needs "480p".
+export type ClassDemo = { id: string; caption: string; mp4?: string }
 export type ClassPhoto = { src: string; alt: string }
 
 export type ClassDay = {

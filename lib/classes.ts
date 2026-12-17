@@ -58,6 +58,12 @@ export type ClassDef = {
     cover: string // /public image of the cover
     button: string
   }
+  // A real photo of the class's own work, on the page someone without a class link
+  // sees (components/class/class-locked.tsx). Shown 4:3; position is the CSS
+  // object-position that keeps the subject in frame. Every class, present and
+  // future, gets that page (JC 12/17); give a new class its own photo here, or it
+  // shows the default photo of Amy.
+  photo?: { src: string; alt: string; position?: string }
   // The public sales page for the class (app/<path>/page.tsx reads this row).
   // A library class carried over for past students has none: no page, no checkout.
   sales?: {
@@ -95,6 +101,7 @@ export const CLASSES: ClassDef[] = [
     startDate: "2026-11-01",
     days: 30,
     tagline: "Thirty days of noticing the small good things, one prompt a day.",
+    photo: { src: "/images/classes/glimmers-amy-journal.jpg", alt: "Amy in her studio, holding her Glimmers and Gratitude journal", position: "50% 30%" },
     // Bunny GUIDs from scripts/bunny-upload.mjs, kept in env so a re-upload is an
     // env change, not a deploy.
     welcomeVideo: process.env.GLIMMERS_WELCOME_VIDEO_ID || undefined,
@@ -124,6 +131,7 @@ export const CLASSES: ClassDef[] = [
     days: 7,
     format: "library",
     tagline: "Seven lessons, about an hour of video, and the workbook. Every lesson is open; go at your own pace.",
+    photo: { src: "/images/classes/brush-lettering-cover.jpg", alt: "A watercolor palette beside a card lettered The Creative Life: brush lettering" },
   },
   {
     // Kajabi's "Fresh Takes on Traveler's Notebooks" (course 521251, 375 members on
@@ -139,6 +147,23 @@ export const CLASSES: ClassDef[] = [
     days: 21,
     format: "library",
     tagline: "Twenty-one lessons in three modules, three hours of video, the sketches and seven printables. Every lesson is open; go at your own pace.",
+    photo: { src: "/classes/fresh-takes/l11-04.jpg", alt: "A traveler's notebook spread with a camera, tickets and colorful paper", position: "50% 50%" },
+  },
+  {
+    // Kajabi's "The Creative Life: Documented" (course 3442, 320 members on 10/27),
+    // Amy and Jamie Waters' class, rebuilt from the 10/27 archive for past students
+    // (t2497). Not for sale: no product, no sales page. Access is a link minted per
+    // student (scripts/class-mint-link.mjs creative-life-documented --csv ...), sent
+    // with the move email (t2492). The SKU prefix is reserved in case Amy sells it.
+    slug: "creative-life-documented",
+    title: "The Creative Life: Documented",
+    productIds: [],
+    skuPrefix: "CLASS-CREATIVE-LIFE-DOCUMENTED",
+    startDate: "2015-01-01", // unused for a library; every lesson is open
+    days: 5,
+    format: "library",
+    tagline: "Amy and Jamie Waters' five chapters: a short video for each, about 21 minutes in all, and a 14-page booklet of projects, prints and homework. Every lesson is open; go at your own pace.",
+    photo: { src: "/classes/creative-life-documented/l01-01.jpg", alt: "The chapter 1 projects laid out on a white table: a traveler's notebook, a planner, a scrapbook layout and watercolors" },
   },
   {
     // Amy's free guide from the Kajabi opt-in page /free-guide (form 350934), the one
