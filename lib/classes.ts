@@ -125,6 +125,21 @@ export const CLASSES: ClassDef[] = [
     format: "library",
     tagline: "Twenty-one lessons in three modules, three hours of video, the sketches and seven printables. Every lesson is open; go at your own pace.",
   },
+  {
+    // Kajabi's "The Creative Life: Documented" (course 3442, 320 members on 10/27),
+    // Amy and Jamie Waters' class, rebuilt from the 10/27 archive for past students
+    // (t2497). Not for sale: no product, no sales page. Access is a link minted per
+    // student (scripts/class-mint-link.mjs creative-life-documented --csv ...), sent
+    // with the move email (t2492). The SKU prefix is reserved in case Amy sells it.
+    slug: "creative-life-documented",
+    title: "The Creative Life: Documented",
+    productIds: [],
+    skuPrefix: "CLASS-CREATIVE-LIFE-DOCUMENTED",
+    startDate: "2015-01-01", // unused for a library; every lesson is open
+    days: 5,
+    format: "library",
+    tagline: "Amy and Jamie Waters' five chapters: a short video for each, about 21 minutes in all, and a 14-page booklet of projects, prints and homework. Every lesson is open; go at your own pace.",
+  },
 ]
 
 export function isLibrary(c: ClassDef): boolean {

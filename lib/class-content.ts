@@ -6,11 +6,13 @@ import type { ClassDay } from "@/content/classes/glimmers"
 import { GLIMMERS_DAYS, GLIMMERS_CONTAINER, type ContainerCue } from "@/content/classes/glimmers"
 import { BRUSH_LETTERING_LESSONS } from "@/content/classes/brush-lettering"
 import { FRESH_TAKES_LESSONS } from "@/content/classes/fresh-takes"
+import { CREATIVE_LIFE_DOCUMENTED_LESSONS } from "@/content/classes/creative-life-documented"
 
 const DAYS_BY_SLUG: Record<string, ClassDay[]> = {
   glimmers: GLIMMERS_DAYS,
   "brush-lettering": BRUSH_LETTERING_LESSONS,
   "fresh-takes": FRESH_TAKES_LESSONS,
+  "creative-life-documented": CREATIVE_LIFE_DOCUMENTED_LESSONS,
 }
 
 export function getClassDays(slug: string): ClassDay[] {
