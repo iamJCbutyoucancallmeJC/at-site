@@ -63,7 +63,9 @@ const FAQ = [
 ]
 
 export default function ClassesHome() {
-  const moved = CLASSES.filter((c) => isLibrary(c) && !c.free)
+  // The library classes, plus Glimmers: its 2023 Kajabi students get the 2026 class in
+  // the same note (JC 12/17: "Yes, include them").
+  const moved = CLASSES.filter((c) => (isLibrary(c) && !c.free) || c.slug === "glimmers")
   return (
     <main className="max-w-3xl mx-auto px-6 pt-16 pb-24">
       <PageEngagementTracker page="classes-help" />
