@@ -403,7 +403,9 @@ export async function priceLinesInCountry(
 // how we attribute revenue from Shop Pay buyers who never return to /thank-you.
 export type CartAttribute = { key: string; value: string }
 
-export async function createGiftCart(variantId: string, attributes: CartAttribute[]): Promise<ShopifyCart> {
+// `cartAttributes` are cart-level (the ad click ids, lib/ad-conversions.ts); `attributes`
+// stay the gift line's properties.
+export async function createGiftCart(variantId: string, attributes: CartAttribute[], cartAttributes: CartAttribute[] = []): Promise<ShopifyCart> {
   const query = `
     ${IMAGE_FRAGMENT}
     ${PRICE_FRAGMENT}
@@ -415,8 +417,12 @@ export async function createGiftCart(variantId: string, attributes: CartAttribut
       }
     }
   `
+  // Cart level: the ad click ids plus where the visitor first came from
+  // (lib/arrival.ts). Caller-supplied keys win on a clash, as in createCart.
+  const arrival = (await arrivalAttributes()).filter((x) => !cartAttributes.some((a) => a.key === x.key))
+  const cartLevel = [...cartAttributes, ...arrival].filter((a) => a.value)
   const data = await shopifyFetch<{ cartCreate: { cart: ShopifyCart | null; userErrors: { message: string }[] } }>(query, {
-    input: { lines: [{ merchandiseId: variantId, quantity: 1, attributes }], attributes: await arrivalAttributes() },
+    input: { lines: [{ merchandiseId: variantId, quantity: 1, attributes }], attributes: cartLevel },
   })
   if (data.cartCreate.userErrors.length || !data.cartCreate.cart || data.cartCreate.cart.lines.nodes.length !== 1) {
     throw new Error("Gift cart creation failed")

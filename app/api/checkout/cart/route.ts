@@ -8,16 +8,18 @@ import { NextResponse } from "next/server"
 import { createCart, addToCart, extractCartToken, replaceCartLines } from "@/lib/shopify"
 import { hmIsClosed, hmCapVariantGids } from "@/lib/happy-mail-content"
 import { GIFT_VARIANT } from "@/lib/gift"
+import { adClickAttributes } from "@/lib/ad-conversions"
 
 const RETURN_BASE = "https://amytangerine.com/thank-you"
 
 export async function POST(request: Request) {
   try {
-    const { items, gaClientId, reuseCartId } = await request.json() as {
+    const { items, gaClientId, reuseCartId, adClickIds } = await request.json() as {
       items: { variantId: string; quantity: number; sellingPlanId?: string }[]
       gaClientId?: string
       // The Shopify cart this browser's last Checkout tap made, if any.
       reuseCartId?: string
+      adClickIds?: unknown
     }
 
     if (!Array.isArray(items) || items.length === 0) {
@@ -45,15 +47,20 @@ export async function POST(request: Request) {
     // Attach the GA client_id as a cart attribute so it rides through every
     // checkout path onto the order, where the orders/create webhook reads it to
     // fire the server-side GA4 purchase event in the right session (t687).
-    const attributes = gaClientId && /^\d+\.\d+$/.test(gaClientId)
-      ? [{ key: "_ga_client_id", value: gaClientId }]
-      : undefined
+    // Plus the ad click ids (_fbp/_fbc/_epik) for the server-side ad Purchase
+    // (lib/ad-conversions.ts, docs/ad-tracking.md).
+    const attributes = [
+      ...(gaClientId && /^\d+\.\d+$/.test(gaClientId) ? [{ key: "_ga_client_id", value: gaClientId }] : []),
+      ...adClickAttributes(adClickIds),
+    ]
 
     // A second tap on Checkout (back from Shopify, changed the cart, tapped again)
     // reuses the first tap's cart so only one Shopify checkout exists per buyer.
     // A new cart per tap left the first checkout open and Shopify's reminder email
     // chased it after the order was paid (11/28, #4344 then duplicate #4422).
-    // replaceCartLines returns null for a paid, expired or unreadable cart.
+    // replaceCartLines returns null for a paid, expired or unreadable cart. A
+    // reused cart keeps the attributes (GA client id, ad click ids, arrival) its
+    // first tap stamped.
     const reusable = typeof reuseCartId === "string" && /^gid:\/\/shopify\/Cart\/[\w-]+\?key=[\w-]+$/.test(reuseCartId)
     let updated = reusable ? await replaceCartLines(reuseCartId, items) : null
     if (!updated) {
