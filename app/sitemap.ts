@@ -31,6 +31,7 @@ const STATIC_PATHS = [
   "/blog",
   "/blog/archive",
   "/changelog",
+  "/signs",
   "/join",
   "/creativity",
   "/free-guide",

@@ -8,6 +8,25 @@
   },
   "entries": [
     {
+      "date": "2027-01-05",
+      "title": "A sign maker under Fun Stuff",
+      "summary": "Type a phrase and it goes up on a slide-in letter board: a card per letter, a little crooked, an S upside down now and then. Share it or save a PNG for stickers.",
+      "note": "we should use amy's brand/logo not just her name",
+      "options": [
+        {
+          "key": "S1",
+          "title": "A painted sign",
+          "blurb": "Brush letters on a wooden board, guessed before the reference photo turned up. Read as a font trying to look loose."
+        },
+        {
+          "key": "S2",
+          "title": "A slide-in letter board",
+          "picked": "picked 10/20",
+          "blurb": "Built from the farmers market photo Amy sent in August: cards in rails, heavy condensed caps, quirks seeded by the phrase so the same sign renders the same way twice. Her logo in a band at the foot."
+        }
+      ]
+    },
+    {
       "date": "2026-12-17",
       "title": "Class lessons that are easier to read and move through",
       "summary": "In every class, a photo of Amy's pages opens bigger with a tap, so her handwriting reads on a phone. Each lesson ends with buttons that name the previous and next lesson, the last lesson says you've finished, printables are pointed to from the top of the lesson and save under names you'll recognize, and each tab names its lesson."

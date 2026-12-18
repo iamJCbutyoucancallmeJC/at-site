@@ -30,11 +30,12 @@ const NAV_LINKS: NavItem[] = [
     // Photobooth moved onto the site as a native route 2026-08-04 (t897): was an
     // external link to photobooth.amytangerine.com, now /photobooth. Internal, so
     // no new-tab hop. The old subdomain 301s here once its Vercel domain moves.
-    // Sign Maker (t1378, /signs) is live but UNLISTED: Amy uses it herself and
-    // ruled 11/9 to hold a public launch for a New Year incentive. At launch,
-    // add { label: "Sign Maker", href: "/signs" } here and drop the noindex in
-    // app/signs/layout.tsx.
-    children: [{ label: "Photobooth", href: "/photobooth" }],
+    // Sign Maker (t1378, /signs): letter-board phrase generator. Unlisted from
+    // 12/17 (Amy's 11/9 hold) until her public launch (t2532).
+    children: [
+      { label: "Photobooth", href: "/photobooth" },
+      { label: "Sign Maker", href: "/signs" },
+    ],
   },
   {
     label: "Shop",
