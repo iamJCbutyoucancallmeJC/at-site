@@ -11,8 +11,13 @@
 // Env: NEXT_PUBLIC_KLAVIYO_COMPANY_ID + KLAVIYO_WAITLIST_LIST_ID.
 // If either is missing the route logs the signup and returns 200 {queued: true}
 // (deliberate fail-open: Vercel function logs preserve the address).
+//
+// Bots (2026-12-22): a filled `website` honeypot, or a signup lib/bot-check.ts
+// flags, gets the normal success response and goes nowhere. The drop is logged
+// with its reason and the address, so a real person caught by it can be added.
 
 import { NextResponse } from "next/server"
+import { botReason } from "@/lib/bot-check"
 import { klaviyoSubscribe } from "@/lib/klaviyo-subscribe"
 
 const WAITLIST_LIST_ID = process.env.KLAVIYO_WAITLIST_LIST_ID
@@ -27,6 +32,7 @@ export async function POST(request: Request) {
   let firstName: string
   let lastName: string
   let surface: string
+  let honeypot: boolean
   try {
     const body = (await request.json()) as {
       email?: string
@@ -34,6 +40,7 @@ export async function POST(request: Request) {
       lastName?: string
       name?: string // legacy single-field callers
       source?: string
+      website?: string // honeypot
     }
     email = (body.email ?? "").trim().toLowerCase()
     firstName = (body.firstName ?? "").trim().slice(0, 60)
@@ -44,12 +51,21 @@ export async function POST(request: Request) {
       lastName = rest.join(" ").slice(0, 60)
     }
     surface = (body.source ?? "at-site:/events").slice(0, 64)
+    honeypot = Boolean(body.website)
   } catch {
     return NextResponse.json({ error: "Bad request" }, { status: 400 })
   }
 
   if (!isValidEmail(email)) {
     return NextResponse.json({ error: "Please enter a valid email" }, { status: 400 })
+  }
+
+  const bot = honeypot ? "honeypot" : botReason({ email, firstName, lastName })
+  if (bot) {
+    console.log(
+      `[waitlist] dropped as bot (${bot}): email=${email} first=${firstName || "-"} last=${lastName || "-"} surface=${surface}`
+    )
+    return NextResponse.json({ ok: true })
   }
 
   if (!WAITLIST_LIST_ID || !process.env.NEXT_PUBLIC_KLAVIYO_COMPANY_ID) {

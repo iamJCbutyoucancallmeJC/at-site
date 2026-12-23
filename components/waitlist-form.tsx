@@ -5,6 +5,7 @@
 //   - POSTs to /api/waitlist (its own Klaviyo list + properties) instead of /api/newsletter
 //   - adds an optional first-name field
 //   - fires the `waitlist_signup` analytics event
+//   - carries the hidden `website` honeypot (as booth-capture-form.tsx does)
 //   - shows a confirmation tuned for the "tell me where Amy will be" ask
 // The on-submit tagging (events-waitlist, etc.) lives server-side in the route
 // so the schema has a single source of truth.
@@ -23,6 +24,7 @@ export default function WaitlistForm({
   const [email, setEmail] = useState("")
   const [firstName, setFirstName] = useState("")
   const [lastName, setLastName] = useState("")
+  const [website, setWebsite] = useState("") // honeypot
   const [status, setStatus] = useState<Status>("idle")
   const [errorMsg, setErrorMsg] = useState("")
 
@@ -55,6 +57,7 @@ export default function WaitlistForm({
           firstName: firstName.trim(),
           lastName: lastName.trim(),
           source: sourcePage,
+          website,
         }),
       })
       const data = await res.json().catch(() => ({}))
@@ -155,6 +158,13 @@ export default function WaitlistForm({
         >
           {status === "submitting" ? "Joining..." : "Get on the List"}
         </button>
+      </div>
+      {/* Honeypot: hidden from people, filled by bots. */}
+      <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
+        <label>
+          Website
+          <input type="text" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
+        </label>
       </div>
       {status === "error" && errorMsg && (
         <p className="text-[12px] md:text-[13px]" style={{ color: "var(--color-ink)" }} role="alert">
