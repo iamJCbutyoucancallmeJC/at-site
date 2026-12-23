@@ -9,6 +9,7 @@ import { GLIMMERS_DAYS, GLIMMERS_CONTAINER, type ContainerCue } from "@/content/
 import { BRUSH_LETTERING_LESSONS } from "@/content/classes/brush-lettering"
 import { FRESH_TAKES_LESSONS } from "@/content/classes/fresh-takes"
 import { CREATIVE_LIFE_DOCUMENTED_LESSONS } from "@/content/classes/creative-life-documented"
+import { BRIGHTEST_YEAR_YET_LESSONS } from "@/content/classes/brightest-year-yet"
 import { LIFT_YOUR_CREATIVE_SPIRITS_LESSONS } from "@/content/classes/lift-your-creative-spirits"
 
 const DAYS_BY_SLUG: Record<string, ClassDay[]> = {
@@ -16,6 +17,7 @@ const DAYS_BY_SLUG: Record<string, ClassDay[]> = {
   "brush-lettering": BRUSH_LETTERING_LESSONS,
   "fresh-takes": FRESH_TAKES_LESSONS,
   "creative-life-documented": CREATIVE_LIFE_DOCUMENTED_LESSONS,
+  "brightest-year-yet": BRIGHTEST_YEAR_YET_LESSONS,
   "lift-your-creative-spirits": LIFT_YOUR_CREATIVE_SPIRITS_LESSONS,
 }
 
