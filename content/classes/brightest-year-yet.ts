@@ -41,6 +41,8 @@
 //   8. The printables are re-saved at 200 dpi where it saves space (68 MB down to 16 MB;
 //      the healthy habits tracker, vision board words and permission slip are as they
 //      were). Every page and every word is intact.
+//   9. Four typing slips fixed 2026-12-22 (JC's walk): "it means" and "cut It out"
+//      (lesson 1), "will will" and "take a little celebrate" (lesson 13).
 //
 // Videos: Bunny Stream GUIDs from scripts/bunny-upload.mjs, titled
 // "brightest-year-yet-l01" to "-l21" by lesson number. Audio normalized like the
@@ -63,8 +65,8 @@ export const BRIGHTEST_YEAR_YET_LESSONS: ClassDay[] = [
     body: [],
     sections: [
       { p: "Welcome to your best year yet! Your journey up until this point has likely been full of enriching experiences, highs and lows, and adventures only you could take. I am so grateful to welcome the version of you that has chosen to show up here." },
-      { p: "If your creative side feels a little rusty, this is an opportunity to get back in touch with it. The fact that you’re here it means you know there’s more you have to offer. It’s time to dig a little deeper. Each of us is a work in progress. Let's start the year off well, with the expectation that more of what matters to you, more growth, and more joy are right around the corner and it is up to us to embrace it all beautifully." },
-      { p: "Feel free to print out the download and decorate it, write your intentions on it, or simply cut It out and paste it into your notebook. It's a bold declaration, but I believe the best is yet to come, and you should feel empowered to let your light shine." },
+      { p: "If your creative side feels a little rusty, this is an opportunity to get back in touch with it. The fact that you’re here means you know there’s more you have to offer. It’s time to dig a little deeper. Each of us is a work in progress. Let's start the year off well, with the expectation that more of what matters to you, more growth, and more joy are right around the corner and it is up to us to embrace it all beautifully." },
+      { p: "Feel free to print out the download and decorate it, write your intentions on it, or simply cut it out and paste it into your notebook. It's a bold declaration, but I believe the best is yet to come, and you should feel empowered to let your light shine." },
     ],
     files: [{ name: "Printable.pdf", label: "The printable (PDF)" }],
   },
@@ -297,7 +299,7 @@ export const BRIGHTEST_YEAR_YET_LESSONS: ClassDay[] = [
     title: "The visionaries",
     body: [],
     sections: [
-      { p: "As always, let's take a little celebrate YOU ALL and the incredible work you've chosen to share. No matter what stage of the process you're in, this is a chance to glean more juicy inspiration and excitement for all the goodness that will come from diving deep with this project." },
+      { p: "As always, let's take a little time to celebrate YOU ALL and the incredible work you've chosen to share. No matter what stage of the process you're in, this is a chance to glean more juicy inspiration and excitement for all the goodness that will come from diving deep with this project." },
       img("l13-01", "Notebook pages shared by @planwithfumi"),
       { p: "[@planwithfumi](http://www.instagram.com/planwithfumi) is radiating all the positive vibes with [this](https://www.instagram.com/p/B7fXDBwpFmG/?utm_source=ig_web_copy_link) sunshine-inspired spread:" },
       { quote: "My week 1 progress on [#yourbrightestyearyet](https://www.instagram.com/explore/tags/yourbrightestyearyet/) thanks to the brilliant [@amytangerine](https://www.instagram.com/amytangerine/) !! Working on week 2 and 3! The teaching struggle is real so I have some catching up to do ! :) decided to use some of my favorite stickers from some of my favorite shops too :)" },
@@ -314,7 +316,7 @@ export const BRIGHTEST_YEAR_YET_LESSONS: ClassDay[] = [
       { quote: "Use my stash and stay positive! Erin Condren/Amy Tangerine notebook was just waiting for this workshop." },
       img("l13-05", "Notebook pages shared by @mariatsiboussis"),
       { p: "[This](https://www.instagram.com/p/B7bZtnllkGE/?utm_source=ig_web_copy_link) flat-lay from [@mariatsiboussis](https://www.instagram.com/mariatsiboussis/) is colorful, creative and full of fun:" },
-      { quote: "This is my [#flatlay](https://www.instagram.com/explore/tags/flatlay/) of the printables of [@amytangerine](https://www.instagram.com/amytangerine/)’s [#yourbrightestyearyet](https://www.instagram.com/explore/tags/yourbrightestyearyet/) workshop, which will will be focused on [#Mindset](https://www.instagram.com/explore/tags/mindset/) and the color orange." },
+      { quote: "This is my [#flatlay](https://www.instagram.com/explore/tags/flatlay/) of the printables of [@amytangerine](https://www.instagram.com/amytangerine/)’s [#yourbrightestyearyet](https://www.instagram.com/explore/tags/yourbrightestyearyet/) workshop, which will be focused on [#Mindset](https://www.instagram.com/explore/tags/mindset/) and the color orange." },
       img("l13-06", "Notebook pages shared by @pencils_and_inksperiments"),
       { p: "This weekend was Creativation and I ran into [@pencils_and_inksperiments](https://www.instagram.com/pencils_and_inksperiments) there! It was such a wonderful surprise, so we took [this photo](https://www.instagram.com/p/B7g5rlnp2yZ/?utm_source=ig_web_copy_link) (and my mom joined in the fun)! The creative community is definitely a great place to make connections. This is what she wrote:" },
       { quote: "Umm, how fun is this!? I am in [@amytangerine](https://www.instagram.com/amytangerine/)’s [#yourbrightestyearyet](https://www.instagram.com/explore/tags/yourbrightestyearyet/) workshop and I even got to meet her mom! Amy is so great and so is her mama 💕💕💕 Thanks for hanging out with me and for being a light in the crafty community 💡💡💡" },

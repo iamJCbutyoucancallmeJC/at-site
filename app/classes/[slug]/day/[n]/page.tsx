@@ -198,7 +198,7 @@ export default async function ClassDayPage({ params }: { params: Promise<{ slug:
             ),
           )}
           {files.length ? (
-            <section id="printables" className="mt-14 scroll-mt-6">
+            <section id="printables" className="mt-12 scroll-mt-6">
               <h2 className={`${SUBHEAD} mb-5`} style={link}>
                 {files.length === 1 ? "Printable for this lesson" : "Printables for this lesson"}
               </h2>
@@ -411,10 +411,14 @@ function LessonNav({ slug, classTitle, n, days }: { slug: string; classTitle: st
   if (days < 2) return null
   const prev = n > 1 ? getClassDay(slug, n - 1) : null
   const next = n < days ? getClassDay(slug, n + 1) : null
-  const card = "block rounded-lg px-5 py-4 transition-colors hover:bg-[var(--color-teal-tint)]"
-  const ring = { boxShadow: "inset 0 0 0 1.5px var(--color-ink)", color: "var(--color-ink)" }
+  // Two matching cards, always both: an end of the class fills its empty side with
+  // the way back to the list. The page's one solid button stays the printable (JC 12/22).
+  const card = "flex flex-col justify-center rounded-lg px-5 py-4 min-h-[84px] transition-colors hover:bg-[var(--color-teal-tint)]"
+  const ring = { boxShadow: "inset 0 0 0 1.5px var(--color-teal)", color: "var(--color-ink)" }
+  const kicker = "block text-[12px] uppercase tracking-[0.16em] font-semibold mb-1"
+  const name = "block text-[16px] font-semibold leading-snug text-balance"
   return (
-    <nav aria-label="Lessons" className="mt-16 max-w-2xl">
+    <nav aria-label="Lessons" className="mt-14">
       {next ? null : (
         <div className="mb-8 rounded-lg px-6 py-6" style={{ background: "var(--color-paper)" }}>
           <p className="text-[20px] font-bold leading-snug mb-2" style={{ color: "var(--color-ink)" }}>
@@ -429,28 +433,26 @@ function LessonNav({ slug, classTitle, n, days }: { slug: string; classTitle: st
         </div>
       )}
       <div className="grid gap-3 sm:grid-cols-2">
+        {/* On a phone the cards stack, and Next comes first. */}
         {prev ? (
-          <Link href={`/classes/${slug}/day/${n - 1}`} className={`${card}${next ? "" : " sm:col-span-2"}`} style={ring}>
-            <span className="block text-[12px] uppercase tracking-[0.16em] font-semibold mb-1" style={link}>
-              Previous: lesson {n - 1}
-            </span>
-            <span className="block text-[16px] font-semibold leading-snug">{prev.title}</span>
+          <Link href={`/classes/${slug}/day/${n - 1}`} className={`${card} order-2 sm:order-1${next ? "" : " sm:col-span-2"}`} style={ring}>
+            <span className={kicker} style={link}>Previous: lesson {n - 1}</span>
+            <span className={name}>{prev.title}</span>
           </Link>
         ) : (
-          <span className="hidden sm:block" />
+          <Link href={`/classes/${slug}`} className={`${card} order-2 sm:order-1`} style={ring}>
+            <span className={kicker} style={link}>Back to</span>
+            <span className={name}>All lessons</span>
+          </Link>
         )}
         {next ? (
-          <Link
-            href={`/classes/${slug}/day/${n + 1}`}
-            className={`${card} sm:text-right`}
-            style={{ ...ring, background: "var(--color-teal)", boxShadow: "none" }}
-          >
-            <span className="block text-[12px] uppercase tracking-[0.16em] font-semibold mb-1">Next: lesson {n + 1}</span>
-            <span className="block text-[16px] font-semibold leading-snug">{next.title}</span>
+          <Link href={`/classes/${slug}/day/${n + 1}`} className={`${card} order-1 sm:order-2 sm:text-right`} style={ring}>
+            <span className={kicker} style={link}>Next: lesson {n + 1}</span>
+            <span className={name}>{next.title}</span>
           </Link>
         ) : null}
       </div>
-      {next ? (
+      {prev && next ? (
         <p className="mt-6 text-center text-[15px]">
           <Link href={`/classes/${slug}`} className="underline underline-offset-2" style={link}>
             All lessons
