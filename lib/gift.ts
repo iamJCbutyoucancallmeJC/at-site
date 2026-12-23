@@ -45,9 +45,32 @@ export function validSendOn(value: string, today = pacificToday()): boolean {
   return value > today && value <= addDays(today, GIFT_SEND_MAX_DAYS)
 }
 
+// Two kinds of recipient cannot use a gift bought here, and must be caught before
+// payment (order #4346, 2026-12-23, a Canadian member who got "Gift could not be found"):
+//   abroad: the gift redeems only on US Happy Mail, whose delivery profile is US-only.
+//   member: the gift hangs on the email typed here, so a member who verifies with her
+//           membership email is on another account and cannot see it.
+// help@ sets both up by hand (vault: Happy Mail/customer-triage-session-prompt.md).
+export type GiftNeedsHelp = "abroad" | "member"
+
+export function giftNeedsHelp(value: unknown): GiftNeedsHelp | null {
+  if (!value || typeof value !== "object") return null
+  const v = value as Record<string, unknown>
+  if (v.livesIn === "abroad") return "abroad"
+  if (v.alreadyMember === "yes") return "member"
+  return null
+}
+
+export const GIFT_HELP_COPY: Record<GiftNeedsHelp, string> = {
+  abroad: "This gift is for US delivery. Before you buy, email help@amytangerine.com with their name and country, and we'll help you send Happy Mail there.",
+  member: "They already get Happy Mail, so this gift needs to be added to what they have. Before you buy, email help@amytangerine.com with their name and email, and we'll set it up with you.",
+}
+
 export function parseGiftDetails(value: unknown): GiftDetails | null {
   if (!value || typeof value !== "object") return null
   const v = value as Record<string, unknown>
+  // Both questions must be answered, and answered in a way this gift can serve.
+  if (v.livesIn !== "us" || v.alreadyMember !== "no") return null
   const limits = { firstName: 80, lastName: 80, email: 254, senderName: 160, message: 500 }
   const clean: Record<string, string> = {}
   for (const [key, limit] of Object.entries(limits)) {
@@ -85,9 +108,15 @@ export function giftProperties(gift: GiftDetails) {
   // picker allows only today or tomorrow (verified 2026-10-10). So the note names the one
   // right pick, and a January request is OURS to honor: hm-gift-watch.py moves the first
   // charge to January after redemption. Never promise the recipient a date picker.
-  const instructions = gift.start === "january"
+  // The claim page asks for an email without saying which one. Any other email opens a
+  // different account, where the gift does not exist. The last line catches the recipient
+  // whose giver did not know she lives abroad or is already a member.
+  const claim = `When you claim it, use this email address: ${gift.email}.`
+  const help = "Already get Happy Mail, or live outside the US? Don't claim it yet. Email help@amytangerine.com and we'll set it up for you."
+  const plan = gift.start === "january"
     ? `When you redeem, choose "6-Month (per-delivery)" and its 6-month plan: your gift covers all six envelopes. Enter your own shipping address. ${gift.senderName} asked for your mail to start in January 2027, so we will set your first envelope to January for you.`
     : `When you redeem, choose "6-Month (per-delivery)" and its 6-month plan: your gift covers all six envelopes. Enter your own shipping address, and your first envelope goes out with the next batch.`
+  const instructions = [claim, plan, help].join("\n\n")
   return [
     { key: "__rc_gift_recipient_email", value: gift.email },
     { key: "__rc_gift_recipient_first_name", value: gift.firstName },

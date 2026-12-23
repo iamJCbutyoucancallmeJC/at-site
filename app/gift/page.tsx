@@ -40,7 +40,7 @@ export default async function GiftPage() {
             <li>They get an email with your note and a link to claim it, right away or on the day you pick.</li>
             <li>They enter their own shipping address and pick the six-month plan. Their gift covers all six envelopes.</li>
           </ol>
-          <p className="text-sm leading-relaxed mt-5">This gift is for US delivery. For an international gift, <a className="underline" href="mailto:help@amytangerine.com">email help@amytangerine.com</a> before ordering.</p>
+          <p className="text-sm leading-relaxed mt-5">This gift is for US delivery, for someone who doesn't get Happy Mail yet. If they live outside the US or already get it, <a className="underline" href="mailto:help@amytangerine.com">email help@amytangerine.com</a> before you buy.</p>
         </div>
         <section aria-labelledby="gift-form-title" className="md:pt-2">
           <h2 id="gift-form-title" className="text-2xl font-bold">Six months of Happy Mail</h2>

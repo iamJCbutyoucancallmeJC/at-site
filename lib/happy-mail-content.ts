@@ -195,7 +195,7 @@ export const HM_FAQ_ITEMS = [
   },
   {
     q: "Can I send it as a gift?",
-    a: "Visit our gift page for six-month gifts and current availability. Please don't buy a gift as another subscription on your account. Your recipient receives an email and redeems with their own email and shipping address. Use your own details at checkout; their gift stays separate from your subscription.",
+    a: "Visit our gift page for six-month gifts and current availability. Please don't buy a gift as another subscription on your account. Your recipient receives an email and redeems with their own email and shipping address. Use your own details at checkout; their gift stays separate from your subscription. If they live outside the US or already get Happy Mail, email help@amytangerine.com before you buy.",
     link: { href: "/gift", label: "Give six months of Happy Mail" },
   },
   {
