@@ -13,7 +13,8 @@ import {
   hasOptions,
   isPreorderProduct,
   isSubscriptionProduct,
-  productBadge,
+  productBadges,
+  isOnSale,
   shipsFromStudio,
   variantLabel,
   type ProductBadge,
@@ -96,7 +97,7 @@ function CardImage({
 function Badge({ badge }: { badge: ProductBadge }) {
   return (
     <span
-      className="absolute top-2 left-2 rounded-lg px-2 py-1 text-[11px] font-bold uppercase tracking-[0.08em] leading-none"
+      className="rounded-lg px-2 py-1 text-[11px] font-bold uppercase tracking-[0.08em] leading-none"
       style={{ background: BADGE_BG[badge.tone], color: "var(--color-ink)" }}
     >
       {badge.label}
@@ -138,7 +139,9 @@ export default function ProductCard({
   const pausedHere = paused === true && shipsFromStudio(product)
   const [status, setStatus] = useState<"idle" | "added">("idle")
   const [first, second] = product.images.nodes
-  const badge = productBadge(product)
+  const badges = productBadges(product)
+  const v0 = defaultVariant(product)
+  const wasPrice = isOnSale(product) && v0?.compareAtPrice ? formatMoney(v0.compareAtPrice) : null
   const subscription = isSubscriptionProduct(product)
   const options = hasOptions(product)
   const preorder = isPreorderProduct(product)
@@ -241,13 +244,24 @@ export default function ProductCard({
               </span>
             </div>
           )}
-          {badge && <Badge badge={badge} />}
+          {badges.length > 0 && (
+            <span className="absolute top-2 left-2 flex gap-1">
+              {badges.map((b) => (
+                <Badge key={b.label} badge={b} />
+              ))}
+            </span>
+          )}
         </div>
         <p className="mt-3 px-0.5 text-[16px] font-semibold leading-[1.35] line-clamp-2" style={{ color: "var(--color-ink)" }}>
           {product.title}
         </p>
         <p className="mt-1 px-0.5 text-[15px] font-semibold" style={{ color: "var(--color-ink)" }}>
           {price}
+          {wasPrice && (
+            <s className="ml-2 font-normal" style={{ color: "var(--color-ink-soft)" }}>
+              {wasPrice}
+            </s>
+          )}
         </p>
       </a>
       <div className={ACTION_CLASS}>{action}</div>
@@ -291,6 +305,11 @@ export function ProductTileLink({
         </p>
         <p className="mt-1 px-0.5 text-[15px] font-semibold" style={{ color: "var(--color-ink)" }}>
           {price}
+          {wasPrice && (
+            <s className="ml-2 font-normal" style={{ color: "var(--color-ink-soft)" }}>
+              {wasPrice}
+            </s>
+          )}
         </p>
       </a>
       <div className={ACTION_CLASS}>
