@@ -6,7 +6,7 @@ import ProductCard from "@/components/product-card"
 import ProductImageGallery from "@/components/product-image-gallery"
 import BuyBox from "@/components/buy-box"
 import ProductAccordion from "@/components/product-accordion"
-import { productBadge } from "@/lib/product-state"
+import { productBadges } from "@/lib/product-state"
 import { ABOUT_AMY_SHORT, REFUND_POLICY_FALLBACK, SHIPPING_POLICY_FALLBACK } from "@/lib/shop-copy"
 
 // Tags that are functional/internal, not customer-facing descriptors -- never
@@ -66,7 +66,7 @@ export default function ProductDetail({
     product.tags.includes("happy-mail") ||
     product.collections.nodes.some((c) => c.handle === "happy-mail")
   const breadcrumbCategory = product.collections.nodes[0]
-  const badge = productBadge(product)
+  const badges = productBadges(product)
   const visibleTags = product.tags.filter((t) => !HIDDEN_TAGS.has(t) && !t.startsWith("shop-update-") && !t.startsWith("shop-refresh-"))
 
   const accordion = [
@@ -150,12 +150,17 @@ export default function ProductDetail({
           </div>
 
           <div className="mt-6 md:mt-0 md:col-start-2 md:row-start-1 md:row-span-2 md:sticky md:top-8">
-            {badge && (
-              <span
-                className="inline-block mb-3 rounded-lg px-2 py-1 text-[11px] font-bold uppercase tracking-[0.08em] leading-none"
-                style={{ background: BADGE_BG[badge.tone], color: "var(--color-ink)" }}
-              >
-                {badge.label}
+            {badges.length > 0 && (
+              <span className="mb-3 flex gap-1">
+                {badges.map((b) => (
+                  <span
+                    key={b.label}
+                    className="inline-block rounded-lg px-2 py-1 text-[11px] font-bold uppercase tracking-[0.08em] leading-none"
+                    style={{ background: BADGE_BG[b.tone], color: "var(--color-ink)" }}
+                  >
+                    {b.label}
+                  </span>
+                ))}
               </span>
             )}
 

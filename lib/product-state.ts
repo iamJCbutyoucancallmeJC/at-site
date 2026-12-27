@@ -82,7 +82,13 @@ export function optionName(p: ShopifyProduct): string | undefined {
   return p.options?.find((o) => o.name && o.name !== "Title")?.name
 }
 
-export type ProductBadge = { label: "Sold out" | "Preorder" | "New"; tone: "paper" | "teal" | "orange" }
+export type ProductBadge = { label: "Sold out" | "Preorder" | "New" | "Sale"; tone: "paper" | "teal" | "orange" }
+
+/** Marked down: the variant a shopper gets has a compare-at price above its price. */
+export function isOnSale(p: ShopifyProduct): boolean {
+  const v = defaultVariant(p)
+  return !!v?.compareAtPrice && parseFloat(v.compareAtPrice.amount) > parseFloat(v.price.amount)
+}
 
 /** The one badge a tile or page shows, by priority: sold out, then preorder, then new. */
 export function productBadge(p: ShopifyProduct): ProductBadge | null {
@@ -90,4 +96,13 @@ export function productBadge(p: ShopifyProduct): ProductBadge | null {
   if (isPreorderProduct(p)) return { label: "Preorder", tone: "teal" }
   if (isNewProduct(p)) return { label: "New", tone: "orange" }
   return null
+}
+
+/** Every badge a tile or page shows: the one status badge, then Sale when it is marked
+ *  down and can be bought (the January 2027 printables are New and Sale at once, JC 12/27). */
+export function productBadges(p: ShopifyProduct): ProductBadge[] {
+  const first = productBadge(p)
+  const out = first ? [first] : []
+  if (p.availableForSale && isOnSale(p)) out.push({ label: "Sale", tone: "teal" })
+  return out
 }
