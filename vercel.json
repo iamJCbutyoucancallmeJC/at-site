@@ -21,6 +21,28 @@
       ],
       "destination": "https://www.amytangerine.com/photobooth",
       "permanent": true
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "amytangerineworkshops.com"
+        }
+      ],
+      "destination": "https://www.amytangerine.com/classes",
+      "permanent": true
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.amytangerineworkshops.com"
+        }
+      ],
+      "destination": "https://www.amytangerine.com/classes",
+      "permanent": true
     }
   ]
 }
