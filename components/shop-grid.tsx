@@ -4,7 +4,7 @@ import TrackableLink from "@/components/trackable-link"
 import ProductCard, { ProductTileLink } from "@/components/product-card"
 import ShopSort from "@/components/shop-sort"
 import { shopHref, type ShopSortKey } from "@/lib/shop-sort"
-import { leadRank } from "@/lib/product-state"
+import { leadRank, LEAD_RANKS } from "@/lib/product-state"
 import { CATEGORY_LINES, EMPTY_STATES } from "@/lib/shop-copy"
 
 export const SHOP_CATEGORIES = [
@@ -40,6 +40,7 @@ export function selectProductsForCategory(
   // in-stock group and the sold-out group. Then the international HM product to the very
   // back, as before. Array.prototype.sort is stable, so with no sort Shopify's own order
   // is untouched.
+  const now = new Date()
   const created = (p: ShopifyProduct) => {
     const t = Date.parse(p.createdAt ?? "")
     return Number.isNaN(t) ? 0 : t
@@ -63,10 +64,11 @@ export function selectProductsForCategory(
     if (aOut !== bOut) return aOut - bOut
     const s = bySort(a, b)
     if (s !== 0) return s
-    // Featured leads with what is tagged `new`, then `back` (JC 12/27, the January 2027 printables).
+    // Featured follows leadRank (lib/product-state.ts): new, back, the two MAP months being
+    // planned, then sale, then the rest (Amy and JC 12/27).
     // Take the tag off in Shopify and the product falls back into Shopify's own order.
     if (sort === "featured") {
-      const n = leadRank(a) - leadRank(b)
+      const n = leadRank(a, now) - leadRank(b, now)
       if (n !== 0) return n
     }
     const aIntl = a.handle === "happy-mail-international" ? 1 : 0
@@ -75,9 +77,9 @@ export function selectProductsForCategory(
   })
 
   return activeCategory === "all"
-    ? // Printables keep to their own tab, except the ones tagged `new` or `back`, which lead the
+    ? // Printables keep to their own tab, except the ones that lead (new, back, the two MAP months being planned), which head the
       // whole shop while they are new (JC 12/27).
-      ordered.filter((p) => !isPrintable(p) || leadRank(p) < 2)
+      ordered.filter((p) => !isPrintable(p) || leadRank(p, now) < LEAD_RANKS)
     : ordered.filter(
         (p) =>
           p.collections.nodes.some((c) => c.handle === activeCategory) ||

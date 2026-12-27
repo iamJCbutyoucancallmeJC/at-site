@@ -37,9 +37,43 @@ export function isBackProduct(p: ShopifyProduct): boolean {
   return p.tags.includes("back")
 }
 
-/** Where a product leads the Featured order: new first, then back, then the rest. */
-export function leadRank(p: ShopifyProduct): number {
-  return isNewProduct(p) ? 0 : isBackProduct(p) ? 1 : 2
+const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"]
+
+/** The month a "<Month> MAP Your Month" printable is for (0 to 11), else null. */
+export function mapMonth(p: ShopifyProduct): number | null {
+  const m = /^(\w+) MAP Your Month/i.exec(p.title.trim())
+  const i = m ? MONTHS.indexOf(m[1].toLowerCase()) : -1
+  return i === -1 ? null : i
+}
+
+/** The month people are planning for, in Amy's time zone: this month, or next month from
+ *  the 20th on (on 12/27 Amy asked for January, then February). */
+export function planningMonth(now: Date = new Date()): number {
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", month: "numeric", day: "numeric" }).formatToParts(now)
+  const month = Number(parts.find((x) => x.type === "month")?.value) - 1
+  const day = Number(parts.find((x) => x.type === "day")?.value)
+  return day >= 20 ? (month + 1) % 12 : month
+}
+
+/** How many ranks lead the shop; a printable ranked under this shows in the All grid too. */
+export const LEAD_RANKS = 4
+
+/**
+ * Where a product sits in the Featured order (Amy 12/27, three notes in one afternoon):
+ * 0 new, 1 back after a while away, 2 the MAP page for the month being planned, 3 the MAP
+ * page for the month after, 4 anything else marked down, 5 the rest in Shopify's order.
+ * New and back are tags in Shopify; the two months turn over by the calendar; sale is the
+ * compare-at price. Nothing here is a list of products.
+ */
+export function leadRank(p: ShopifyProduct, now: Date = new Date()): number {
+  if (isNewProduct(p)) return 0
+  if (isBackProduct(p)) return 1
+  const m = mapMonth(p)
+  if (m !== null) {
+    const ahead = (m - planningMonth(now) + 12) % 12
+    if (ahead < 2) return 2 + ahead
+  }
+  return isOnSale(p) ? 4 : 5
 }
 
 /** The variants a shopper actually picks between. */
