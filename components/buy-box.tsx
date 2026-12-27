@@ -14,6 +14,7 @@ import {
   optionName,
   shipsFromStudio,
   variantLabel,
+  variantTitle,
 } from "@/lib/product-state"
 import { useShopPaused } from "@/components/shop-pause"
 import { PAUSE_BUY_LINE, PAUSE_BUY_SUBLINE, SHOP_PAUSE_FROM } from "@/lib/shop-pause"
@@ -77,7 +78,7 @@ export default function BuyBox({
             ? SHIPPING_LINE_FREE_US
             : SHIPPING_LINE
   const selectedLabel = variant ? variantLabel(variant) : ""
-  const cartTitle = showPicker && selectedLabel ? `${product.title} (${selectedLabel})` : product.title
+  const cartTitle = variantTitle(product, variant)
 
   return (
     <div>

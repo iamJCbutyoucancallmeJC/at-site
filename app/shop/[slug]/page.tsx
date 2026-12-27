@@ -3,7 +3,10 @@ import { getProductByHandle, getAllProducts, getShopPolicies } from "@/lib/shopi
 import { getVisitorCountry, isInternational } from "@/lib/geo"
 import PageEngagementTracker from "@/components/page-engagement-tracker"
 import ProductDetail from "@/components/product-detail"
+import ViewItemTracker from "@/components/view-item-tracker"
 import { GIFT_HANDLE } from "@/lib/gift"
+import { defaultVariant, variantTitle } from "@/lib/product-state"
+import { jsonLdString, productBreadcrumbJsonLd, productJsonLd } from "@/lib/structured-data"
 
 // Dynamic rendering: PDP varies by visitor country (Markets-scoped products).
 export const dynamic = "force-dynamic"
@@ -99,9 +102,27 @@ export default async function ProductPage({
     process.env.NEXT_PUBLIC_HM_INTL_SELLING_PLAN_ID ?? "gid://shopify/SellingPlan/693645214016"
   const subscribeSellingPlanId = isHappyMailIntl ? HM_INTL_SELLING_PLAN_ID : undefined
 
+  const viewed = defaultVariant(product)
+  const productLd = productJsonLd(product)
+
   return (
     <>
+      {productLd && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(productLd) }} />
+      )}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdString(productBreadcrumbJsonLd(product)) }}
+      />
       <PageEngagementTracker page={`pdp-${slug}`} />
+      {viewed && (
+        <ViewItemTracker
+          variantId={viewed.id}
+          productHandle={slug}
+          title={variantTitle(product, viewed)}
+          priceAmount={parseFloat(viewed.price.amount)}
+        />
+      )}
       <ProductDetail
         product={product}
         relatedProducts={relatedProducts}

@@ -12,6 +12,7 @@ import {
   getTags,
   POSTS_PER_PAGE,
 } from "@/lib/blog"
+import { SITE_URL } from "@/lib/site"
 
 export const metadata = {
   title: "Journal | Amy Tangerine",
@@ -21,7 +22,7 @@ export const metadata = {
     title: "Journal | Amy Tangerine",
     description:
       "Stories on creative journaling, scrapbooking, travel, and crafting a life you love, from Amy Tangerine.",
-    url: "https://amytangerine.com/blog",
+    url: `${SITE_URL}/blog`,
     type: "website",
     // Phase 5 (2026-11-20): this block replaces the root openGraph wholesale, so the
     // Journal had no share image. A 1200x630 cut of the Archival Ink post's photo.

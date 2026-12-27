@@ -14,6 +14,7 @@ import {
   getPostCover,
 } from "@/lib/blog"
 import { isShopifyCdn } from "@/lib/shopify-image-loader"
+import { SITE_URL } from "@/lib/site"
 
 function shopifyShareUrl(src: string): string {
   const url = new URL(src)
@@ -50,7 +51,7 @@ export async function generateMetadata({
     openGraph: {
       title: post.title,
       description,
-      url: `https://amytangerine.com/blog/${post.slug}`,
+      url: `${SITE_URL}/blog/${post.slug}`,
       type: "article",
       // Phase 5 (2026-11-20): the post's own first photo, cropped to 1200x630 by the
       // Shopify CDN; the site share image when a post has none.

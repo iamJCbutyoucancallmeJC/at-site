@@ -10,6 +10,7 @@ import KlaviyoOnsite from "@/components/klaviyo-onsite"
 import { ArrivalStamp } from "@/components/arrival-stamp"
 import AdPageViews from "@/components/ad-page-views"
 import { CartProvider } from "@/context/cart"
+import { SITE_URL } from "@/lib/site"
 import "./globals.css"
 
 // Ad pixels (docs/ad-tracking.md): dark until the ids land in Vercel env. Digits
@@ -22,11 +23,11 @@ const epilogue = Epilogue({ subsets: ["latin"], variable: "--font-sans", display
 export const metadata: Metadata = {
   title: "Amy Tangerine",
   description: "Craft supplies, stickers, and die cuts by Amy Tangerine. Monthly Happy Mail subscription.",
-  metadataBase: new URL("https://amytangerine.com"),
+  metadataBase: new URL(SITE_URL),
   openGraph: {
     title: "Amy Tangerine",
     description: "Craft supplies, stickers, and die cuts by Amy Tangerine. Monthly Happy Mail subscription.",
-    url: "https://amytangerine.com",
+    url: SITE_URL,
     siteName: "Amy Tangerine",
     type: "website",
     // Default share image (design critic 2026-10). Pages that define their own

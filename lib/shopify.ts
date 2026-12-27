@@ -68,6 +68,7 @@ export type ShopifyPrice = {
 export type ShopifyVariant = {
   id: string
   title: string
+  sku?: string | null
   availableForSale: boolean
   // True when the variant is out of stock but still sells (inventory policy
   // "continue"): a preorder. Design finish Phase 2 (2026-11-10) reads it for the
@@ -160,6 +161,7 @@ const VARIANT_FRAGMENT = `
   fragment VariantFragment on ProductVariant {
     id
     title
+    sku
     availableForSale
     currentlyNotInStock
     price { ...PriceFragment }

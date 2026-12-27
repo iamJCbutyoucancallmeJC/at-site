@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next"
 import { getAllProducts } from "@/lib/shopify"
 import { getListablePosts } from "@/lib/blog"
 import { detailPageEvents } from "@/lib/events-content"
+import { SITE_URL } from "@/lib/site"
 
 // Sitemap (2026-07-09). Without one, search engines rediscover the site by
 // brute-force recrawling every URL they have ever seen -- including years of
@@ -13,7 +14,7 @@ import { detailPageEvents } from "@/lib/events-content"
 // and the two Happy Mail product handles (their PDPs redirect to the
 // /happy-mail and /happy-mail-international landing pages listed below).
 
-const BASE = "https://www.amytangerine.com"
+const BASE = SITE_URL
 
 const STATIC_PATHS = [
   "",

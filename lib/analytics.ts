@@ -7,6 +7,7 @@ export type AnalyticsEvent =
   | 'category_click'
   | 'product_click'
   | 'product_view'
+  | 'view_item'
   | 'add_to_cart'
   | 'begin_checkout'
   | 'newsletter_signup'
@@ -50,7 +51,7 @@ export type AnalyticsEvent =
   // Class sales page (t1102): the Join button on /glimmers and later classes.
   | 'class_join_click'
 
-// GA4 standard ecommerce item (items[] on add_to_cart / begin_checkout / purchase).
+// GA4 standard ecommerce item (items[] on view_item / add_to_cart / begin_checkout / purchase).
 export type GA4Item = {
   item_id: string
   item_name: string

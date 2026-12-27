@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import { getAllProducts } from "@/lib/shopify"
 import { getVisitorCountry } from "@/lib/geo"
 import PageEngagementTracker from "@/components/page-engagement-tracker"
@@ -8,9 +9,16 @@ import { classPromoted, getClass } from "@/lib/classes"
 import ShopRefreshBanner from "@/components/shop-refresh-banner"
 import { msUntilOpen } from "@/lib/shop-refresh"
 import ShopPauseBanner from "@/components/shop-pause"
+import { CATEGORY_LINES } from "@/lib/shop-copy"
 
 // Dynamic rendering: grid varies by visitor country (Markets-scoped products).
 export const dynamic = "force-dynamic"
+
+// The description is the sentence already under the Shop title.
+export const metadata: Metadata = {
+  title: "Shop | Amy Tangerine",
+  description: CATEGORY_LINES.all,
+}
 
 export default async function ShopPage({
   searchParams,

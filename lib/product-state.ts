@@ -77,6 +77,13 @@ export function variantLabel(v: ShopifyVariant): string {
   return v.title === "Default Title" ? "" : v.title
 }
 
+/** What the cart and GA4 call a variant: "Tote Bag (Crafty Things, Navy)", or the plain
+ *  title when there is nothing to choose. */
+export function variantTitle(p: ShopifyProduct, v: ShopifyVariant | undefined): string {
+  const label = v ? variantLabel(v) : ""
+  return hasOptions(p) && label ? `${p.title} (${label})` : p.title
+}
+
 /** The option the picker is titled with ("Design", "Color"); undefined for a one-variant product. */
 export function optionName(p: ShopifyProduct): string | undefined {
   return p.options?.find((o) => o.name && o.name !== "Title")?.name

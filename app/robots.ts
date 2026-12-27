@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next"
+import { SITE_URL } from "@/lib/site"
 
 // Crawler rules (2026-07-09). Before this file existed, every bot's /robots.txt
 // probe server-rendered the full 404 page, and crawlers walked the site with no
@@ -17,6 +18,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/api/", "/preview/", "/v/", "/amzn/", "/thank-you"],
       },
     ],
-    sitemap: "https://www.amytangerine.com/sitemap.xml",
+    sitemap: `${SITE_URL}/sitemap.xml`,
   }
 }
