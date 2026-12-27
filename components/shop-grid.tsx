@@ -4,7 +4,7 @@ import TrackableLink from "@/components/trackable-link"
 import ProductCard, { ProductTileLink } from "@/components/product-card"
 import ShopSort from "@/components/shop-sort"
 import { shopHref, type ShopSortKey } from "@/lib/shop-sort"
-import { isNewProduct } from "@/lib/product-state"
+import { leadRank } from "@/lib/product-state"
 import { CATEGORY_LINES, EMPTY_STATES } from "@/lib/shop-copy"
 
 export const SHOP_CATEGORIES = [
@@ -63,10 +63,10 @@ export function selectProductsForCategory(
     if (aOut !== bOut) return aOut - bOut
     const s = bySort(a, b)
     if (s !== 0) return s
-    // Featured leads with what is tagged `new` (JC 12/27, the January 2027 printables).
+    // Featured leads with what is tagged `new`, then `back` (JC 12/27, the January 2027 printables).
     // Take the tag off in Shopify and the product falls back into Shopify's own order.
     if (sort === "featured") {
-      const n = (isNewProduct(b) ? 1 : 0) - (isNewProduct(a) ? 1 : 0)
+      const n = leadRank(a) - leadRank(b)
       if (n !== 0) return n
     }
     const aIntl = a.handle === "happy-mail-international" ? 1 : 0
@@ -75,9 +75,9 @@ export function selectProductsForCategory(
   })
 
   return activeCategory === "all"
-    ? // Printables keep to their own tab, except the ones tagged `new`, which lead the
+    ? // Printables keep to their own tab, except the ones tagged `new` or `back`, which lead the
       // whole shop while they are new (JC 12/27).
-      ordered.filter((p) => !isPrintable(p) || isNewProduct(p))
+      ordered.filter((p) => !isPrintable(p) || leadRank(p) < 2)
     : ordered.filter(
         (p) =>
           p.collections.nodes.some((c) => c.handle === activeCategory) ||

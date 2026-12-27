@@ -31,6 +31,17 @@ export function isNewProduct(p: ShopifyProduct): boolean {
   return p.tags.includes("new")
 }
 
+/** Not new, but back after a while away (tag `back`): Prepare to Be Inspired, a 2026
+ *  printable that returned for January 2027 (JC 12/27). */
+export function isBackProduct(p: ShopifyProduct): boolean {
+  return p.tags.includes("back")
+}
+
+/** Where a product leads the Featured order: new first, then back, then the rest. */
+export function leadRank(p: ShopifyProduct): number {
+  return isNewProduct(p) ? 0 : isBackProduct(p) ? 1 : 2
+}
+
 /** The variants a shopper actually picks between. */
 export function choosableVariants(p: ShopifyProduct): ShopifyVariant[] {
   return p.variants.nodes.filter((v) => !PER_DELIVERY_VARIANT_GIDS.has(v.id))
@@ -82,7 +93,7 @@ export function optionName(p: ShopifyProduct): string | undefined {
   return p.options?.find((o) => o.name && o.name !== "Title")?.name
 }
 
-export type ProductBadge = { label: "Sold out" | "Preorder" | "New" | "Sale"; tone: "paper" | "teal" | "orange" }
+export type ProductBadge = { label: "Sold out" | "Preorder" | "New" | "Back" | "Sale"; tone: "paper" | "teal" | "orange" }
 
 /** Marked down: the variant a shopper gets has a compare-at price above its price. */
 export function isOnSale(p: ShopifyProduct): boolean {
@@ -90,11 +101,12 @@ export function isOnSale(p: ShopifyProduct): boolean {
   return !!v?.compareAtPrice && parseFloat(v.compareAtPrice.amount) > parseFloat(v.price.amount)
 }
 
-/** The one badge a tile or page shows, by priority: sold out, then preorder, then new. */
+/** The one badge a tile or page shows, by priority: sold out, then preorder, then new, then back. */
 export function productBadge(p: ShopifyProduct): ProductBadge | null {
   if (!p.availableForSale) return { label: "Sold out", tone: "paper" }
   if (isPreorderProduct(p)) return { label: "Preorder", tone: "teal" }
   if (isNewProduct(p)) return { label: "New", tone: "orange" }
+  if (isBackProduct(p)) return { label: "Back", tone: "orange" }
   return null
 }
 
