@@ -48,6 +48,13 @@ const nextConfig = {
       // didn't exist when this rule shipped Jun 26; it does now).
       { source: "/shop/digital-prints", destination: "/shop?category=printables", permanent: true },
 
+      // Short links for Amy to say and paste (JC 12/27, the January 2027 printables video).
+      // Temporary (307) so /printables can become its own page later. The two channel
+      // links carry the campaign so GA4 and the order attribution can tell them apart.
+      { source: "/printables", destination: "/shop?category=printables", permanent: false },
+      { source: "/printables/yt", destination: "/shop?category=printables&utm_source=youtube&utm_medium=video&utm_campaign=printables-2027-01", permanent: false },
+      { source: "/printables/ig", destination: "/shop?category=printables&utm_source=instagram&utm_medium=social&utm_campaign=printables-2027-01", permanent: false },
+
       // Old SQS about page slug.
       { source: "/aboutamy", destination: "/about", permanent: true },
       // SQS default /pages/<slug> namespace -- only contact has a live equivalent.
