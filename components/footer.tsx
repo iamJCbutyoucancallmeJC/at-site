@@ -12,9 +12,12 @@ import KeepUpCard from "@/components/keep-up-card"
 //   1. the capture card (KeepUpCard, gated; skipped where the page has its own form)
 //   2. a paper band: logo, four columns (Shop / Happy Mail / Learn / About) on
 //      desktop and an accordion of the same four on phones, then the social row
-//   3. an ink strip: copyright and the changelog link
+//   3. an ink strip: copyright, the privacy policy and the changelog link
 // It replaces the black bar with nine links in a row. Column labels are new;
 // every link points at a page that already existed.
+
+// The store's privacy policy, written and hosted in Shopify (Settings, Policies).
+const PRIVACY_POLICY_URL = "https://checkout.shopify.com/98156675392/policies/50810552640.html?locale=en"
 
 type FooterLink = { label: string; href: string }
 
@@ -175,14 +178,24 @@ export default function Footer() {
       <div className="px-5 md:px-12 py-5" style={{ background: "var(--color-ink)" }}>
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-2 text-[13px]" style={{ color: "rgba(255,255,255,0.75)" }}>
           <p>&copy; {year} Amy Tangerine</p>
-          <Link
-            href="/changelog"
-            className="underline underline-offset-4 hover:text-white"
-            style={{ color: "rgba(255,255,255,0.85)" }}
-            onClick={() => trackEvent("footer_click", { link_text: "Changelog" })}
-          >
-            Changelog
-          </Link>
+          <div className="flex items-center gap-5">
+            <a
+              href={PRIVACY_POLICY_URL}
+              className="underline underline-offset-4 hover:text-white"
+              style={{ color: "rgba(255,255,255,0.85)" }}
+              onClick={() => trackEvent("footer_click", { link_text: "Privacy policy" })}
+            >
+              Privacy policy
+            </a>
+            <Link
+              href="/changelog"
+              className="underline underline-offset-4 hover:text-white"
+              style={{ color: "rgba(255,255,255,0.85)" }}
+              onClick={() => trackEvent("footer_click", { link_text: "Changelog" })}
+            >
+              Changelog
+            </Link>
+          </div>
         </div>
       </div>
     </footer>
