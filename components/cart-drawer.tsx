@@ -294,7 +294,7 @@ export default function CartDrawer() {
                           <button
                             type="button"
                             onClick={() => updateQty(item.variantId, item.quantity - 1)}
-                            className="w-9 h-9 flex items-center justify-center rounded-l-lg transition-colors hover:bg-[color:var(--color-paper)]"
+                            className="w-11 h-11 flex items-center justify-center rounded-l-lg transition-colors hover:bg-[color:var(--color-paper)]"
                             style={{ color: "var(--color-ink)" }}
                             aria-label={`Decrease quantity of ${item.title}`}
                           >
@@ -306,7 +306,7 @@ export default function CartDrawer() {
                           <button
                             type="button"
                             onClick={() => updateQty(item.variantId, item.quantity + 1)}
-                            className="w-9 h-9 flex items-center justify-center rounded-r-lg transition-colors hover:bg-[color:var(--color-paper)]"
+                            className="w-11 h-11 flex items-center justify-center rounded-r-lg transition-colors hover:bg-[color:var(--color-paper)]"
                             style={{ color: "var(--color-ink)" }}
                             aria-label={`Increase quantity of ${item.title}`}
                           >
