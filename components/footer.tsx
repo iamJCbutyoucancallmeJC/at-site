@@ -21,6 +21,12 @@ const PRIVACY_POLICY_URL = "https://checkout.shopify.com/98156675392/policies/50
 
 type FooterLink = { label: string; href: string }
 
+// The store's shipping and refund policies (Shopify), each on its own page (desk-005).
+const POLICY_LINKS: FooterLink[] = [
+  { label: "Shipping", href: "/shipping" },
+  { label: "Returns", href: "/returns" },
+]
+
 const COLUMNS: { title: string; links: FooterLink[] }[] = [
   {
     title: "Shop",
@@ -187,6 +193,18 @@ export default function Footer() {
             >
               Privacy policy
             </a>
+            {/* desk-005 (2026-12-27): the store's shipping and refund policies as pages */}
+            {POLICY_LINKS.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="underline underline-offset-4 hover:text-white"
+                style={{ color: "rgba(255,255,255,0.85)" }}
+                onClick={() => trackEvent("footer_click", { link_text: link.label })}
+              >
+                {link.label}
+              </Link>
+            ))}
             <Link
               href="/changelog"
               className="underline underline-offset-4 hover:text-white"
