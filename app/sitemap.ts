@@ -24,6 +24,8 @@ const STATIC_PATHS = [
   "/happy-mail-international",
   "/about",
   "/contact",
+  "/shipping",
+  "/returns",
   "/events",
   "/japan",
   "/junklub",
