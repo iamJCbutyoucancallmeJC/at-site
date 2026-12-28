@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import type { ShopifyProduct } from "@/lib/shopify"
 import { formatMoney } from "@/lib/money"
 import AddToCartButton from "@/components/add-to-cart-button"
@@ -79,6 +79,30 @@ export default function BuyBox({
   const selectedLabel = variant ? variantLabel(variant) : ""
   const cartTitle = showPicker && selectedLabel ? `${product.title} (${selectedLabel})` : product.title
 
+  // Sticky add to cart on phones (site backlog 7, vault t2622, 2026-12-27). Once the
+  // inline button has scrolled above the screen, a bar at the bottom carries the
+  // title, the price and the same button. Desktop keeps its sticky buy box column, so
+  // the bar is md:hidden. Its adds report source_section "pdp_sticky", which is how the
+  // after-read tells the bar's adds from the inline button's.
+  const buyable = available && !!variant && !pausedHere && !pauseUnknown
+  const inlineRef = useRef<HTMLDivElement>(null)
+  const [pastButton, setPastButton] = useState(false)
+  useEffect(() => {
+    const el = inlineRef.current
+    if (!el || !buyable) return
+    const io = new IntersectionObserver(([entry]) => {
+      setPastButton(!entry.isIntersecting && entry.boundingClientRect.top < 0)
+    })
+    io.observe(el)
+    // Room at the foot of the page so the bar never covers the footer's last line.
+    document.body.classList.add("has-sticky-buy")
+    return () => {
+      io.disconnect()
+      document.body.classList.remove("has-sticky-buy")
+    }
+  }, [buyable])
+  const showSticky = buyable && pastButton
+
   return (
     <div>
       <p className="text-[22px] font-semibold leading-tight" style={{ color: "var(--color-ink)" }}>
@@ -127,7 +151,7 @@ export default function BuyBox({
         </fieldset>
       )}
 
-      <div className="mt-5">
+      <div className="mt-5" ref={inlineRef}>
         {pauseUnknown ? (
           <div aria-hidden style={{ minHeight: 48 }} />
         ) : pausedHere ? (
@@ -171,6 +195,49 @@ export default function BuyBox({
       {variant && !variant.availableForSale && (
         <div id="back-in-stock" className="scroll-mt-24">
           <BackInStockForm variantId={variant.id} productHandle={slug} />
+        </div>
+      )}
+
+      {showSticky && variant && (
+        <div
+          className="sticky-buy md:hidden fixed inset-x-0 bottom-0 z-30"
+          style={{
+            background: "var(--color-white)",
+            borderTop: "1px solid var(--color-border)",
+            boxShadow: "0 -6px 18px -10px rgba(31, 26, 23, 0.25)",
+            padding: "10px 16px calc(10px + env(safe-area-inset-bottom))",
+          }}
+        >
+          <div className="flex items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[13px] leading-snug" style={{ color: "var(--color-ink-soft)" }}>
+                {cartTitle}
+              </p>
+              <p className="text-[16px] font-semibold leading-tight" style={{ color: "var(--color-ink)" }}>
+                {price}
+                {subscription && (
+                  <span className="ml-1 text-[13px] font-normal" style={{ color: "var(--color-ink-soft)" }}>
+                    / month
+                  </span>
+                )}
+              </p>
+            </div>
+            <div className="shrink-0 w-[55%]">
+              <AddToCartButton
+                variantId={variant.id}
+                productTitle={cartTitle}
+                productHandle={slug}
+                price={price}
+                priceAmount={parseFloat(variant.price.amount)}
+                imageUrl={product.images.nodes[0]?.url ?? ""}
+                isSubscription={subscription}
+                sellingPlanId={subscribeSellingPlanId}
+                label={preorder ? "Preorder" : "Add to cart"}
+                source="pdp_sticky"
+                compact
+              />
+            </div>
+          </div>
         </div>
       )}
     </div>

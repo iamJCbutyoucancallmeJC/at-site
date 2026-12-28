@@ -17,6 +17,8 @@ interface Props {
   label?: string
   /** GA4 source_section on add_to_cart (pdp by default). */
   source?: string
+  /** Shorter padding (cta--compact), for the phone sticky bar under the product page. */
+  compact?: boolean
 }
 
 export default function AddToCartButton({
@@ -30,8 +32,10 @@ export default function AddToCartButton({
   sellingPlanId,
   label = "Add to cart",
   source = "pdp",
+  compact = false,
 }: Props) {
   const { addItem, hydrated } = useCart()
+  const size = compact ? " cta--compact" : ""
   const [status, setStatus] = useState<"idle" | "adding" | "added">("idle")
 
   async function handleAddToCart() {
@@ -65,7 +69,7 @@ export default function AddToCartButton({
     return (
       <a
         href="/happy-mail"
-        className="cta-primary w-full"
+        className={`cta-primary w-full${size}`}
         onClick={() =>
           trackEvent("hero_cta_click", {
             cta_text: "Subscribe",
@@ -84,7 +88,7 @@ export default function AddToCartButton({
       <button
         onClick={handleAddToCart}
         disabled={status === "adding" || !hydrated}
-        className={`${status === "added" ? "cta-teal" : "cta-primary"} w-full`}
+        className={`${status === "added" ? "cta-teal" : "cta-primary"} w-full${size}`}
       >
         {status === "idle" && `Subscribe · ${price}/mo`}
         {status === "adding" && "Adding..."}
@@ -97,7 +101,7 @@ export default function AddToCartButton({
     <button
       onClick={handleAddToCart}
       disabled={status === "adding" || !hydrated}
-      className={`${status === "added" ? "cta-teal" : "cta-primary"} w-full`}
+      className={`${status === "added" ? "cta-teal" : "cta-primary"} w-full${size}`}
     >
       {status === "idle" && label}
       {status === "adding" && "Adding..."}

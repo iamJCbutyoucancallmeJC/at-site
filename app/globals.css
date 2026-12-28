@@ -306,6 +306,19 @@ body {
   box-shadow: none;
   transform: none;
 }
+/* The phone sticky add to cart (site backlog 7, 2026-12-27): no glow or lift in the
+   bar, and room at the foot of a buyable product page so the bar never covers the
+   footer. Below md only, where the bar shows. */
+.sticky-buy .cta-primary,
+.sticky-buy .cta-primary:hover:not(:disabled) {
+  box-shadow: none;
+  transform: none;
+}
+@media (max-width: 767px) {
+  body.has-sticky-buy {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+}
 
 /* The ProductCard's action row (Phase 2). Phones and touch-only tablets see it always
    (one tap to the cart); where a pointer can hover and the window is desktop-wide it
