@@ -305,11 +305,6 @@ export function ProductTileLink({
         </p>
         <p className="mt-1 px-0.5 text-[15px] font-semibold" style={{ color: "var(--color-ink)" }}>
           {price}
-          {wasPrice && (
-            <s className="ml-2 font-normal" style={{ color: "var(--color-ink-soft)" }}>
-              {wasPrice}
-            </s>
-          )}
         </p>
       </a>
       <div className={ACTION_CLASS}>
