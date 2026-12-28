@@ -9,6 +9,7 @@ import CartDrawer from "@/components/cart-drawer"
 import KlaviyoOnsite from "@/components/klaviyo-onsite"
 import { ArrivalStamp } from "@/components/arrival-stamp"
 import AdPageViews from "@/components/ad-page-views"
+import WebVitalsReporter from "@/components/web-vitals-reporter"
 import { CartProvider } from "@/context/cart"
 import "./globals.css"
 
@@ -66,6 +67,8 @@ export default function RootLayout({
                 `,
               }}
             />
+            {/* Real-visitor Core Web Vitals to GA4 (t2621): components/web-vitals-reporter */}
+            <WebVitalsReporter />
           </>
         )}
         {/* Meta Pixel + Pinterest tag. beforeInteractive so the fbq/pintrk queues
